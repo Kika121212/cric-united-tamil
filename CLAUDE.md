@@ -1,11 +1,11 @@
 # Cricket Time Machine · T20 World
 
-One self-contained web page (men's and women's T20 from Cricsheet). Published as a Claude artifact; this folder lets you keep working on it in Claude Code.
+One self-contained web page (men's and women's T20 from Cricsheet). Originally a Claude artifact; now a static website (deploy `site/` as-is, see Deploy).
 
 ## Layout
 - `site/` – the built site. `index.html` holds the page, inlined data chunks and the app script. Lazy data shards sit beside it: `ps/` (stats, ranking, planner, records, fastest-50/100 `e`, records `c`), `p/` + `wp/` (player profiles), `sc/` + `wsc/` (scorecards), `xi/` + `wxi/` (playing XI ratings).
-- `src/app.js` – ALL app code (≈480 KB, one closure; functions are not on `window`). The `/* ---- uiNN */` markers show where each feature block begins. `src/blocks/` has the original source of the newest blocks (ui14–ui20) for reference; **edit `src/app.js` only**.
-- `build.py` – splices `src/app.js` into `site/index.html` (the last `<script>` block). Run `python build.py`, then `cd site; python -m http.server 8765` (on this Windows machine the command is `python`, not `python3`; elsewhere use `python3`). It reads/writes UTF-8 with LF endings, so it is safe on Windows.
+- `src/app.js` – ALL app code (≈480 KB, one closure; functions are not on `window`). The `/* ---- uiNN */` markers show where each feature block begins. `src/blocks/` has the original source of the newest blocks (ui14–ui21) for reference; **edit `src/app.js` only**.
+- `build.py` – splices `src/app.js` into `site/index.html` (the last `<script>` block). Run `python build.py` (on this Windows machine the command is `python`, not `python3`), then serve with `node tools/serve.mjs` (http://localhost:8765; also the `site` entry in `.claude/launch.json`). Don't use `python -m http.server` on Windows: it drops the connection near the end of the 9 MB index.html and the app hangs on "Loading…". build.py reads/writes UTF-8 with LF endings. `index.html` `<head>` (meta tags, favicon, manifest, theme pre-paint script) is edited in place; build.py only replaces the last `<script>`.
 - `pipeline_scripts/` – Python that produced the data shards from the Cricsheet zip (`all_json.zip`, not included): `ap/qwar.py` (quality-adjusted WAR), `ap/xi.py` (playing-XI ratings), `ap/build.py` (IPL planner shard incl. last-season unretained `pool`), `ap/rec.py` (records, birthdays, fastest 50/100), `ap/squads.py` (IPL 2027 squads). Needs the raw data to re-run; most UI work does not. The scripts hard-code the original sandbox paths (`/mnt/user-data/...`) and depend on intermediate `.pkl`/`.npz` files that were not exported, so treat them as reference. `ap/squads_old.py` is superseded by `ap/squads.py`; `ap/splice.py` is the old sandbox splicer that `build.py` replaced.
 
 ## Main features and where they live (search app.js for these names)
@@ -16,10 +16,16 @@ Auction planner: `apLoad`, `apCalc`, `apCands`, `apXIBuild` (auto XI), `apXIRate
 - Data shards load with `ldPSF(kind)` from `ps/<m|w><kind>.txt` (base64 gzip JSON).
 - `window._apdbg()` and `window._xdbg()` expose planner internals for tests.
 - localStorage keys are versioned (`ap3|…`, `apmy3|…`); bump the number when squad data changes, or users keep a stale squad.
-- Colours use CSS variables (`--card`, `--ink`, `--line`, `--accent`); dark mode via `prefers-color-scheme`. Keep native `<select>` backgrounds explicit.
+- **Design system lives in ui21** (`#ds21` stylesheet, kept last in `<head>` by a MutationObserver so it overrides the per-feature sheets). Tokens: `--bg --card --card2 --ink --mute --line --accent --accent-ink` (accent as text in light mode) `--onaccent --pitch1 --pitch2 --side --hdr`. Style: data-dense dashboard (ui-ux-pro-max), slate/navy + amber, pitch-green banners, Barlow / Barlow Condensed. Change tokens there rather than adding hex colours in features. Keep native `<select>` backgrounds explicit.
+- Theme: follows the OS; the header toggle stores `ctm_theme` and sets `html[data-theme]`.
+- Layout: phone = bottom tab bar; ≥1024px = left sidebar (`.bnav` restyled) and content up to 1180px wide. Banner icons are SVG (`MENUS[v][0]`), not emoji.
+- Routing: `#/players`, `#/women/stories`. ui21 wraps `open()` to push history, so back/forward work; default landing view is Matches.
 - Python file I/O must pass `encoding='utf-8'` (Windows defaults to cp1252 and fails on this HTML).
 - Test with Playwright (Chromium is preinstalled in Claude Code cloud sessions); Google Fonts are blocked offline and that is harmless.
 - Rules the owner set: no new IPL squad inventions (use `ap/squads.py`); No. 3 slot = top-order batter; XI = 7 batters/all-rounders + 4 main bowlers, max 4 overseas.
+
+## Deploy
+`site/` is the whole website; no build step on the host. Config ready for: GitHub Pages (`.github/workflows/pages.yml`, set Settings → Pages → Source: GitHub Actions), Netlify (`netlify.toml`), Vercel (`vercel.json`), Cloudflare Pages (output dir `site`). `site/_headers` sets cache and security headers on Netlify/Cloudflare. Data attribution to Cricsheet (ODC-BY) is in the footer and must stay.
 
 ## Open ideas
 Record watch, clutch/chase profile, team DNA over time, matchup scouting, auction value per crore, streaks, shareable daily story card. UI/UX polish is the next job: use the frontend-design skill on the planner XI builder, Stories (On this day, Birthdays) and the stats boards.

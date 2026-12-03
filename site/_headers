@@ -1,0 +1,27 @@
+# Netlify and Cloudflare Pages read this file.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/
+  Cache-Control: public, max-age=0, must-revalidate
+
+# data shards: no content hash in the name, so cache for an hour and refresh in the background
+/ps/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+/p/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+/wp/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+/sc/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+/wsc/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+/xi/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+/wxi/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
