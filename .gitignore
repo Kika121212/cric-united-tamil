@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+# raw data and pipeline intermediates (large, regenerable)
+all_json.zip
+*.pkl
+*.npz
+# local tooling
+node_modules/
+test-results/
+playwright-report/
+.claude/settings.local.json
+.DS_Store
+Thumbs.db

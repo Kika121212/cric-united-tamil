@@ -1,0 +1,5 @@
+# Keep LF everywhere (build.py and the site expect LF; stops Windows autocrlf rewriting files)
+* text=auto eol=lf
+# Base64 data shards and the built page: no line diffs or merges, just "changed"
+site/**/*.txt -diff -merge linguist-generated
+site/index.html -diff linguist-generated
