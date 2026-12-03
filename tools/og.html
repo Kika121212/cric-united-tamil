@@ -1,42 +1,44 @@
 <!doctype html>
-<!-- Social preview card (1200x630). Render: see tools/make_og.sh -->
+<!-- Social preview card (1200x630) for Cric United Tamil. Render with headless Edge, see CLAUDE.md -->
 <html><head><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@500;600&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Source+Sans+3:wght@600;700&display=block" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0}
 html,body{width:1200px;height:630px;overflow:hidden}
-body{font-family:Barlow,"Segoe UI",sans-serif;color:#E9EEFB;background:#0A101E;position:relative}
-.pitch{position:absolute;inset:0;background:radial-gradient(90% 120% at 100% 0%,rgba(245,183,10,.22),transparent 50%),linear-gradient(135deg,#0B2E1C,#0E3B23 40%,#17633A 85%,#1C7344)}
-.pitch::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 80px,transparent 80px 160px)}
-.edge{position:absolute;left:0;right:0;bottom:0;height:10px;background:linear-gradient(90deg,#F5B70A,#FFD866 50%,#F5B70A)}
-.wrap{position:absolute;inset:0;padding:64px 72px;display:flex;flex-direction:column}
-.brand{display:flex;align-items:center;gap:22px}
-.logo{width:92px;height:92px;border-radius:24px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 2px rgba(255,255,255,.14);display:grid;place-items:center}
-h1{font:700 76px/0.95 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.04em;text-transform:uppercase}
-.tag{font:600 22px Barlow,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#FFD866;margin-top:8px}
-.lead{font:500 38px/1.25 Barlow,sans-serif;margin-top:44px;max-width:760px;color:#F2F6FF}
-.chips{display:flex;flex-wrap:wrap;gap:12px;margin-top:auto;max-width:780px}
-.chips span{font:600 22px Barlow,sans-serif;padding:10px 20px;border-radius:999px;background:rgba(3,22,12,.45);border:1.5px solid rgba(255,255,255,.18)}
-.river{position:absolute;right:56px;top:150px;width:330px;height:330px}
+body{font-family:"Source Sans 3","Segoe UI",sans-serif;color:#fff;position:relative;
+ background:radial-gradient(60% 120% at 100% 0%,rgba(255,197,49,.28),transparent 55%),linear-gradient(115deg,#0C0F33 0%,#2A1466 52%,#B3123A 100%)}
+.slash{position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.07) 0 3px,transparent 3px 30px);-webkit-mask-image:linear-gradient(90deg,transparent 35%,#000 90%)}
+.edge{position:absolute;left:0;right:0;bottom:0;height:12px;background:linear-gradient(90deg,#E8344C,#FFC531)}
+.wrap{position:absolute;inset:0;padding:60px 70px;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:26px}
+h1{font:400 104px/0.86 "Bebas Neue",sans-serif;letter-spacing:.03em}
+.tag{font:700 24px "Source Sans 3",sans-serif;letter-spacing:.42em;color:#FFC531;margin-top:10px}
+.lead{font:600 38px/1.25 "Source Sans 3",sans-serif;margin-top:40px;max-width:720px}
+.chips{display:flex;flex-wrap:wrap;gap:12px;margin-top:auto;max-width:720px}
+.chips span{font:700 22px "Source Sans 3",sans-serif;padding:9px 20px;border-radius:10px;background:rgba(8,10,30,.45);border:1.5px solid rgba(255,255,255,.2)}
+.board{position:absolute;right:60px;top:200px;width:330px;border-radius:22px;background:linear-gradient(180deg,#151A52,#0C0F33);border:3px solid #FFC531;padding:22px 24px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.board .lb{font:700 15px "Source Sans 3";letter-spacing:.2em;color:#BAC0F2}
+.row{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px}
+.row b{font:400 30px "Bebas Neue";letter-spacing:.04em}
+.row em{font:400 52px "Bebas Neue";font-style:normal;color:#FFC531}
+.bar{height:10px;border-radius:5px;background:rgba(255,255,255,.12);margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:5px}
 </style></head><body>
-<div class="pitch"></div>
+<div class="slash"></div>
 <div class="wrap">
   <div class="brand">
-    <div class="logo"><svg viewBox="0 0 32 32" width="64" height="64"><circle cx="16" cy="16" r="12" fill="#D23B3B"/><circle cx="16" cy="16" r="12" fill="url(#g)"/><defs><radialGradient id="g" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity=".15"/></radialGradient></defs><path d="M9.5 6.8c3.6 4.6 3.6 13.8 0 18.4M22.5 6.8c-3.6 4.6-3.6 13.8 0 18.4" stroke="#FCE7C8" stroke-width="1.3" fill="none" stroke-dasharray="1.6 1.6"/></svg></div>
-    <div><h1>Cricket Time Machine</h1><div class="tag">T20 World · men &amp; women</div></div>
+    <svg viewBox="0 0 48 48" width="150" height="150"><defs><linearGradient id="n" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2A1466"/><stop offset="1" stop-color="#0C0F33"/></linearGradient><radialGradient id="b" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FF5A6E"/><stop offset="1" stop-color="#B3123A"/></radialGradient></defs><circle cx="24" cy="24" r="22" fill="url(#n)" stroke="#FFC531" stroke-width="2.5"/><circle cx="24" cy="24" r="12.5" fill="url(#b)"/><path d="M16.5 15.5c3.6 4.7 3.6 12.3 0 17M31.5 15.5c-3.6 4.7-3.6 12.3 0 17" stroke="#FFE3B0" stroke-width="1.3" fill="none" stroke-dasharray="1.7 1.7"/><path d="M9 31l-3 4M39 31l3 4" stroke="#FFC531" stroke-width="2" stroke-linecap="round"/></svg>
+    <div><h1>Cric United Tamil</h1><div class="tag">T20 UNIVERSE</div></div>
   </div>
   <p class="lead">Every T20 match, ball by ball. Relive the swings, rate the players, plan the auction.</p>
   <div class="chips"><span>Scorecards</span><span>Win-chance replays</span><span>Player ratings</span><span>Records</span><span>Auction planner</span></div>
 </div>
-<svg class="river" viewBox="0 0 330 330" fill="none">
-  <rect x="0" y="0" width="330" height="330" rx="28" fill="rgba(3,22,12,.42)" stroke="rgba(255,255,255,.16)" stroke-width="2"/>
-  <text x="26" y="44" fill="#9CC9AE" font-family="Barlow" font-weight="600" font-size="17" letter-spacing="3">WIN CHANCE</text>
-  <line x1="26" y1="175" x2="304" y2="175" stroke="rgba(255,255,255,.22)" stroke-dasharray="4 6"/>
-  <path d="M26 175 C60 160 78 120 104 132 S140 220 168 236 S206 262 222 214 S250 110 270 92 S296 70 304 66 L304 300 L26 300Z" fill="rgba(245,183,10,.18)"/>
-  <path d="M26 175 C60 160 78 120 104 132 S140 220 168 236 S206 262 222 214 S250 110 270 92 S296 70 304 66" stroke="#F5B70A" stroke-width="5" stroke-linecap="round"/>
-  <circle cx="304" cy="66" r="9" fill="#FFD866"/>
-  <text x="26" y="318" fill="#9CC9AE" font-family="Barlow" font-size="15">ball 1</text>
-  <text x="262" y="318" fill="#9CC9AE" font-family="Barlow" font-size="15">ball 240</text>
-</svg>
+<div class="board">
+  <div class="lb">WIN CHANCE · LIVE REPLAY</div>
+  <div class="row"><b>Chasing side</b><em>78%</em></div>
+  <div class="bar"><i style="width:78%;background:linear-gradient(90deg,#E8344C,#FFC531)"></i></div>
+  <div class="row"><b>Defending side</b><em style="color:#fff">22%</em></div>
+  <div class="bar"><i style="width:22%;background:#6C74D9"></i></div>
+</div>
 <div class="edge"></div>
 </body></html>

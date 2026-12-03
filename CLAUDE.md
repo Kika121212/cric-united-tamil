@@ -1,4 +1,5 @@
-# Cricket Time Machine · T20 World
+# Cric United Tamil · T20 Universe
+(Formerly "Cricket Time Machine"; the repo and URL keep the old slug.)
 
 One self-contained web page (men's and women's T20 from Cricsheet). Originally a Claude artifact; now a static website (deploy `site/` as-is, see Deploy).
 
@@ -16,9 +17,11 @@ Auction planner: `apLoad`, `apCalc`, `apCands`, `apXIBuild` (auto XI), `apXIRate
 - Data shards load with `ldPSF(kind)` from `ps/<m|w><kind>.txt` (base64 gzip JSON).
 - `window._apdbg()` and `window._xdbg()` expose planner internals for tests.
 - localStorage keys are versioned (`ap3|…`, `apmy3|…`); bump the number when squad data changes, or users keep a stale squad.
-- **Design system lives in ui21** (`#ds21` stylesheet, kept last in `<head>` by a MutationObserver so it overrides the per-feature sheets). Tokens: `--bg --card --card2 --ink --mute --line --accent --accent-ink` (accent as text in light mode) `--onaccent --pitch1 --pitch2 --side --hdr`. Style: data-dense dashboard (ui-ux-pro-max), slate/navy + amber, pitch-green banners, Barlow / Barlow Condensed. Change tokens there rather than adding hex colours in features. Keep native `<select>` backgrounds explicit.
+- **Design system lives in ui21** (`#ds21` stylesheet, kept last in `<head>` by a MutationObserver so it overrides the per-feature sheets). Theme "Stadium Night": floodlight indigo base, `--brand` cricket-ball crimson for actions/active states, `--accent` trophy gold for data highlights (bars, scores), `--night1/2/3` for the broadcast banner gradient (`.hbn`, `.pfh`, `.sb`). Other tokens: `--bg --card --card2 --ink --mute --line --brand-ink --accent-ink --gold --ring`. The top bar and footer are dark in both themes. Change tokens there rather than adding hex colours in features.
+- **Fonts are variables**: `--fd` (Bebas Neue, display, one weight; `font-synthesis-weight:none` stops fake bold) and `--fb` (Source Sans 3). Every feature style uses `var(--fd)` / `var(--fb)`; don't write font names directly.
+- **Team colours are data, not theme**: `BRAND` (team-name regex → colour), `bcol`, `pairCols`, `--t1/--t2`, `--tc`. Never recolour these. Gold `#F2B705` also means "six" in charts, so don't blanket-replace hexes.
 - Theme: follows the OS; the header toggle stores `ctm_theme` and sets `html[data-theme]`.
-- Layout: phone = bottom tab bar; ≥1024px = left sidebar (`.bnav` restyled) and content up to 1180px wide. Banner icons are SVG (`MENUS[v][0]`), not emoji.
+- Layout: phone = bottom tab bar (`#bnav` in `<body>`); ≥1024px = `#bnav` moved into the top bar by `placeNav()` as broadcast tabs. `.subnav` is the full-width "Leagues" ticker. Content up to 1240px. Banner icons are SVG (`MENUS[v][0]`); emoji on section tabs are switched off.
 - Routing: `#/players`, `#/women/stories`. ui21 wraps `open()` to push history, so back/forward work; default landing view is Matches.
 - Python file I/O must pass `encoding='utf-8'` (Windows defaults to cp1252 and fails on this HTML).
 - Test with Playwright (Chromium is preinstalled in Claude Code cloud sessions); Google Fonts are blocked offline and that is harmless.
@@ -26,7 +29,7 @@ Auction planner: `apLoad`, `apCalc`, `apCands`, `apXIBuild` (auto XI), `apXIRate
 
 ## Deploy
 **Live:** https://kika121212.github.io/cricket-time-machine/ (GitHub Pages, repo `Kika121212/cricket-time-machine`). Every push to `main` redeploys via `.github/workflows/pages.yml`. This clone uses `http.sslBackend=schannel` (OpenSSL can't find the CA on this PC) and the noreply commit email; keep it that way so the personal email stays out of public history.
-`site/` is the whole website; no build step on the host. Config ready for: GitHub Pages (`.github/workflows/pages.yml`, set Settings → Pages → Source: GitHub Actions), Netlify (`netlify.toml`), Vercel (`vercel.json`), Cloudflare Pages (output dir `site`). `site/_headers` sets cache and security headers on Netlify/Cloudflare. Data attribution to Cricsheet (ODC-BY) is in the footer and must stay. Social preview: `site/og.png` (1200×630) is rendered from `tools/og.html` with headless Edge (`msedge --headless=new --window-size=1200,630 --screenshot=… file:///…/tools/og.html`); og/twitter meta in `<head>` use absolute live URLs, so update them if the site address changes.
+`site/` is the whole website; no build step on the host. Config ready for: GitHub Pages (`.github/workflows/pages.yml`, set Settings → Pages → Source: GitHub Actions), Netlify (`netlify.toml`), Vercel (`vercel.json`), Cloudflare Pages (output dir `site`). `site/_headers` sets cache and security headers on Netlify/Cloudflare. Data attribution to Cricsheet (ODC-BY) is in the footer and must stay. Social preview: `site/og.png` (1200×630, Cric United Tamil card) is rendered from `tools/og.html` with headless Edge (`msedge --headless=new --window-size=1200,630 --screenshot=… file:///…/tools/og.html`); og/twitter meta in `<head>` use absolute live URLs, so update them if the site address changes.
 
 ## Open ideas
 Record watch, clutch/chase profile, team DNA over time, matchup scouting, auction value per crore, streaks, shareable daily story card. UI/UX polish is the next job: use the frontend-design skill on the planner XI builder, Stories (On this day, Birthdays) and the stats boards.

@@ -1,12 +1,12 @@
 {
-  "name": "Cricket Time Machine · T20 World",
-  "short_name": "Cricket TM",
+  "name": "Cric United Tamil · T20 Universe",
+  "short_name": "CU Tamil",
   "description": "Every men's and women's T20 match, ball by ball: scorecards, win-probability replays, player ratings, records and an auction planner.",
   "start_url": "./#/matches",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0A101E",
-  "theme_color": "#0A101E",
+  "background_color": "#0C0F33",
+  "theme_color": "#0C0F33",
   "icons": [
     { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
   ]
