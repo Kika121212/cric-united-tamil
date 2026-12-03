@@ -3,3 +3,5 @@
 # Base64 data shards and the built page: no line diffs or merges, just "changed"
 site/**/*.txt -diff -merge linguist-generated
 site/index.html -diff linguist-generated
+site/ch/*.bin binary
+*.png binary
