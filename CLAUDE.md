@@ -1,5 +1,5 @@
 # Cric United Tamil · T20 Universe
-(Formerly "Cricket Time Machine"; the repo and URL keep the old slug.)
+(Formerly "Cricket Time Machine"; renamed with the repo on 2026-12-03, so links to the old `cricket-time-machine` Pages address no longer work.)
 
 One self-contained web page (men's and women's T20 from Cricsheet). Originally a Claude artifact; now a static website (deploy `site/` as-is, see Deploy).
 
@@ -28,7 +28,7 @@ Auction planner: `apLoad`, `apCalc`, `apCands`, `apXIBuild` (auto XI), `apXIRate
 - Rules the owner set: no new IPL squad inventions (use `ap/squads.py`); No. 3 slot = top-order batter; XI = 7 batters/all-rounders + 4 main bowlers, max 4 overseas.
 
 ## Deploy
-**Live:** https://kika121212.github.io/cricket-time-machine/ (GitHub Pages, repo `Kika121212/cricket-time-machine`). Every push to `main` redeploys via `.github/workflows/pages.yml`. This clone uses `http.sslBackend=schannel` (OpenSSL can't find the CA on this PC) and the noreply commit email; keep it that way so the personal email stays out of public history.
+**Live:** https://kika121212.github.io/cric-united-tamil/ (GitHub Pages, repo `Kika121212/cric-united-tamil`). Every push to `main` redeploys via `.github/workflows/pages.yml`. This clone uses `http.sslBackend=schannel` (OpenSSL can't find the CA on this PC) and the noreply commit email; keep it that way so the personal email stays out of public history.
 `site/` is the whole website; no build step on the host. Config ready for: GitHub Pages (`.github/workflows/pages.yml`, set Settings → Pages → Source: GitHub Actions), Netlify (`netlify.toml`), Vercel (`vercel.json`), Cloudflare Pages (output dir `site`). `site/_headers` sets cache and security headers on Netlify/Cloudflare. Data attribution to Cricsheet (ODC-BY) is in the footer and must stay. Social preview: `site/og.png` (1200×630, Cric United Tamil card) is rendered from `tools/og.html` with headless Edge (`msedge --headless=new --window-size=1200,630 --screenshot=… file:///…/tools/og.html`); og/twitter meta in `<head>` use absolute live URLs, so update them if the site address changes.
 
 ## Open ideas
