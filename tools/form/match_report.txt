@@ -1,0 +1,282 @@
+  1 dob      Bevon Jacobs (New Zealand, ) -> BJ Jacobs  teams: Antigua and Barbuda Falcons, Auckland, Canterbury, MI Emirates, New Zealand, Quetta Gladia
+  2 dob      Daryl Mitchell (New Zealand, ) -> DJ Mitchell  teams: Canterbury, Chennai Super Kings, Dublin Guardians, Lahore Qalandars, New Zealand, Rawalpin
+  3 dob      Jake Fraser-McGurk (Australia, ) -> J Fraser-McGurk  teams: Australia, Delhi Capitals, Dubai Capitals, Melbourne Renegades, San Francisco Unicorns
+  4 dob      Karun Nair (India, KSCA) -> KK Nair  teams: Delhi Capitals, Karnataka, Vidarbha
+  5 dob      Pathum Nissanka (Sri Lanka, ) -> P Nissanka  teams: Delhi Capitals, Gulf Giants, Jaffna Kings, Nondescripts Cricket Club, Sri Lanka
+  6 dob      Shimron Hetmyer (West Indies, ) -> SO Hetmyer  teams: Desert Vipers, Gulf Giants, Guyana Amazon Warriors, Khulna Tigers, London Spirit, Rajastha
+  7 dob      Sineth Jayawardena (Sri Lanka, ) -> Sineth Jayawardena  teams: Sri Lanka, Tamil Union Cricket and Athletic Club
+  8 dob      Ben Stokes (England, ) -> BA Stokes  teams: Northern Superchargers
+  9 dob      Deepak Hooda (India, RCA) -> DJ Hooda  teams: Baroda, Chennai Super Kings, Lucknow Super Giants
+ 10 dob      Dian Forrester (South Africa, ) -> D Forrester  teams: Joburg Super Kings, Kent, Knights, Rawalpindiz, South Africa, Texas Super Kings
+ 11 dob      Duan Jansen (South Africa, ) -> M Jansen  teams: North West, Punjab Kings, South Africa, Sunrisers Eastern Cape, Sunrisers Hyderabad, Warri
+ 12 dob      Nathan Smith (New Zealand, ) -> NG Smith  teams: New Zealand, Surrey, Wellington, Worcestershire
+ 13 dob      Rachin Ravindra (New Zealand, ) -> R Ravindra  teams: Chennai Super Kings, Manchester Originals, New Zealand, Washington Freedom, Wellington, We
+ 14 dob      Shamar Springer (West Indies, ) -> SK Springer  teams: Antigua and Barbuda Falcons, West Indies
+ 15 dob      Wanindu Hasaranga (Sri Lanka, ) -> PWH de Silva  teams: Colombo Cricket Club, Desert Vipers, Kandy Falcons, Kandy Royals, Rajasthan Royals, Sri La
+ 16 dob      Connor Esterhuizen (South Africa, ) -> C Esterhuizen  teams: Lions, MI Cape Town, Pretoria Capitals, San Francisco Unicorns, South Africa
+ 17 dob      Kusal Mendis (Sri Lanka, ) -> BKG Mendis  teams: Colombo Kaps, Gujarat Titans, Jaffna Kings, Peshawar Zalmi, Quetta Gladiators, Sharjah War
+ 18 dob      Rahul Tripathi (India, MACA) -> RA Tripathi  teams: Chennai Super Kings, Maharashtra, Sunrisers Hyderabad
+ 19 dob      Shai Hope (West Indies, ) -> SD Hope  teams: Delhi Capitals, Dubai Capitals, Guyana Amazon Warriors, Hobart Hurricanes, Khulna Tigers, 
+ 20 dob      Akash Deep (India, CAB) -> Akash Deep  teams: Lucknow Super Giants, Royal Challengers Bengaluru
+ 21 dob      Anrich Nortje (South Africa, ) -> A Nortje  teams: Delhi Capitals, Kolkata Knight Riders, Lucknow Super Giants, MI New York, Rotterdam Docker
+ 22 dob      Avesh Khan (India, MPCA) -> Avesh Khan  teams: India, Lucknow Super Giants, Madhya Pradesh, Rajasthan Royals
+ 23 dob      Deepak Chahar (India, RCA) -> DL Chahar  teams: Chennai Super Kings, Mumbai Indians, Rajasthan
+ 24 dob      Jaydev Unadkat (India, SCA) -> JD Unadkat  teams: Saurashtra, Sunrisers Hyderabad
+ 25 dob      Matheesha Pathirana (Sri Lanka, ) -> M Pathirana  teams: Chennai Super Kings, Colombo Strikers, Desert Vipers, Joburg Super Kings, Kolkata Knight R
+ 26 dob      Trent Boult (New Zealand, ) -> TA Boult  teams: Birmingham Phoenix, Edinburgh Castle Rockers, MI Cape Town, MI Emirates, MI London, MI New
+ 27 dob      Tushar Deshpande (India, MCA) -> TU Deshpande  teams: Chennai Super Kings, India, Mumbai, Rajasthan Royals
+ 28 dob      Allah Mohammad Ghazanfar (Afghanistan, ) -> AM Ghazanfar  teams: Antigua and Barbuda Falcons, Barbados Tridents, Derbyshire, MI Emirates, Mumbai Indians
+ 29 dob      Arab Gul (Afghanistan, ) -> Arab Gul  teams: Abu Dhabi Knight Riders, MI Emirates
+ 30 dob      Maheesh Theekshana (Sri Lanka, ) -> M Theekshana  teams: Barbados Royals, Chennai Super Kings, Dambulla Sixers, Galle Marvels, Hyderabad Kingsmen, 
+ 31 dob      Mujeeb Ur Rahman (Afghanistan, ) -> Mujeeb Ur Rahman  teams: Barbados Royals, Barbados Tridents, Colombo Kaps, Desert Vipers, Gulf Giants, Melbourne Re
+ 32 dob      Himmat Singh (India, DDCA) -> Himmat Singh  teams: Delhi, Lucknow Super Giants
+ 33 dob      Mahipal Lomror (India, RCA) -> MK Lomror  teams: Gujarat Titans, Rajasthan, Royal Challengers Bengaluru
+ 34 dob      Nitish Rana (India, DDCA) -> N Rana  teams: Delhi, Delhi Capitals, Kolkata Knight Riders, Rajasthan Royals, Uttar Pradesh
+ 35 dob      Pukhraj Mann (India, HPCA) -> Pukhraj Mann  teams: Himachal Pradesh
+ 36 dob      Sahil Parakh (India, MACA) -> SU Parakh  teams: Delhi Capitals, Maharashtra
+ 37 dob      Shahrukh Khan (India, TNCA) -> M Shahrukh Khan  teams: Gujarat Titans, Tamil Nadu
+ 38 initials Uday Saharan (India, PCA) -> UP Saharan  teams: Punjab
+ 39 dob      Yash Dhull (India, DDCA) -> YV Dhull  teams: Delhi
+ 40 exact    Khilan Patel (India, GUCA) -> Khilan Patel  teams: Gujarat
+ 41 dob      Krish Bhagat (India, PCA) -> Krish Bhagat  teams: Mumbai Indians, Punjab
+ 42 initials M Hemanth Reddy (India, ACA) -> M Hemanth Reddy  teams: Andhra
+ 43 name     Manvanth Kumar (India, KSCA) -> L Manvanth Kumar  teams: Karnataka
+ 44 dob      Nehal Wadhera (India, HPCA) -> N Wadhera  teams: Himachal Pradesh, Mumbai Indians, Punjab Kings
+ 45 dob      Prashant Veer (India, UPCA) -> PR Veer  teams: Chennai Super Kings, Uttar Pradesh
+ 46 initials Sukhdeep Singh Bajwa (India, PCA) -> SS Bajwa  teams: Punjab
+ 47 exact    Vikalp Tiwari (India, CSCSCA) -> Vikalp Tiwari  teams: Chhattisgarh
+ 48 dob      Abishek Porel (India, CAB) -> Abishek Porel  teams: Bengal, Delhi Capitals
+ 49 dob      Bipin Saurabh (India, BICA) -> Bipin Saurabh  teams: Bihar
+ 50 dob      Mohammed Azharuddeen (India, KCA) -> Mohammed Azharuddeen  teams: Keralam
+ 51 dob      Ravi Singh (India, RSPB) -> Ravi Singh  teams: Railways, Rajasthan Royals
+ 52 exact    SDNV Prasad (India, ACA) -> SDNV Prasad  teams: Andhra
+ 53 NONE     Siddharth Joon (India, DDCA)
+ 54 dob      Tejasvi Dahiya (India, DDCA) -> T Dahiya  teams: Delhi, Kolkata Knight Riders
+ 55 NONE     Yash Dalal (India, HCA)
+ 56 exact    Abhilash Shetty (India, KSCA) -> Abhilash Shetty  teams: Karnataka
+ 57 exact    Mohammed Izhar (India, BICA) -> Mohammed Izhar  teams: Bihar
+ 58 NONE     Money Grewal (India, DDCA)
+ 59 NONE     Naman Tiwari (India, UPCA)
+ 60 NONE     Onkar Tarmale (India, MCA)
+ 61 exact    Pratyush Kumar (India, JSCA) -> Pratyush Kumar  teams: Jharkhand
+ 62 initials Raj Limbani (India, BCA) -> R Limbani  teams: Baroda
+ 63 dob      Satyanarayana Raju (India, ACA) -> PVSN Raju  teams: Andhra, Mumbai Indians
+ 64 exact    Badal Rawat (India, CAP) -> Badal Rawat  teams: Puducherry
+ 65 initials Bailapudi Yeswanth (India, ACA) -> B Yeswanth  teams: Andhra
+ 66 NONE     Gurdeep Singh Sodhi (India, VCA)
+ 67 initials Kartik Chadha (India, PCA) -> K Chadha  teams: Punjab
+ 68 dob      Kumar Kartikeya (India, MPCA) -> K Kartikeya  teams: Madhya Pradesh, Rajasthan Royals
+ 69 dob      Mayank Markande (India, PCA) -> M Markande  teams: Mumbai Indians, Sunrisers Hyderabad
+ 70 NONE     Satvik Deswal (India, CAP)
+ 71 dob      Shivam Shukla (India, MPCA) -> Shivam Shukla  teams: Madhya Pradesh
+ 72 dob      Dan Lawrence (England, ) -> DW Lawrence  teams: Desert Vipers, London Spirit, Melbourne Stars, Northern Superchargers, Paarl Royals, Sunri
+ 73 dob      James Coles (England, ) -> JM Coles  teams: England, London Spirit, Southern Brave, Sunrisers Eastern Cape, Sussex
+ 74 dob      Keemo Paul (West Indies, ) -> KMA Paul  teams: Durban's Super Giants, Guyana Amazon Warriors, Jamaica Kingsmen, Seattle Orcas, Sharjah Wa
+ 75 dob      Michael Bracewell (New Zealand, ) -> MG Bracewell  teams: Amsterdam Flames, MI New York, Manchester Super Giants, Multan Sultans, New Zealand, Pesha
+ 76 dob      Nikhil Chaudhary (Australia, ) -> Nikhil Chaudhary  teams: Australia, Hobart Hurricanes, Southern Brave, St Kitts and Nevis Patriots, Washington Free
+ 77 dob      Tom Curran (England, ) -> TK Curran  teams: Desert Vipers, Edinburgh Castle Rockers, Gulf Giants, Lahore Qalandars, MI London, Melbour
+ 78 dob      Wiaan Mulder (South Africa, ) -> PWA Mulder  teams: Durban's Super Giants, Essex, Joburg Super Kings, Leicestershire, Lions, South Africa, Sun
+ 79 dob      Will Sutherland (Australia, ) -> W Sutherland  teams: Melbourne Renegades, Yorkshire
+ 80 dob      Kuldeep Sen (India, MPCA) -> KR Sen  teams: Rajasthan Royals
+ 81 dob      Mahli Beardman (Australia, ) -> M Beardman  teams: Australia, Perth Scorchers
+ 82 dob      Riley Meredith (Australia, ) -> RP Meredith  teams: Australia, Hobart Hurricanes, Hyderabad Kingsmen, Islamabad United, Somerset, Welsh Fire
+ 83 dob      Shamar Joseph (West Indies, ) -> S Joseph  teams: Gulf Giants, Guyana Amazon Warriors, Lucknow Super Giants, West Indies
+ 84 dob      Shivam Mavi (India, UPCA) -> Shivam Mavi  teams: Uttar Pradesh
+ 85 dob      Sonny Baker (England, ) -> S Baker  teams: England, Hampshire, Manchester Originals, Manchester Super Giants, Somerset
+ 86 dob      Spencer Johnson (Australia, ) -> SH Johnson  teams: Australia, Brisbane Heat, Chennai Super Kings, Gujarat Titans, Kolkata Knight Riders, Los 
+ 87 dob      Umran Malik (India, JKCA) -> Umran Malik  teams: Jammu & Kashmir, Sunrisers Hyderabad
+ 88 NONE     Aaryavir Sehwag (India, DDCA)
+ 89 dob      Abhinav Manohar (India, KSCA) -> A Manohar  teams: Gujarat Titans, Karnataka, Sunrisers Hyderabad
+ 90 dob      Ashwin Hebbar (India, ACA) -> Ashwin Hebbar  teams: Andhra
+ 91 dob      Atharva Taide (India, VCA) -> Atharva Taide  teams: Punjab Kings, Sunrisers Hyderabad, Vidarbha
+ 92 initials Balasubramaniam Sachin (India, TNCA) -> B Sachin  teams: Tamil Nadu
+ 93 initials Kodimela Himateja (India, HYCA) -> KM Himateja  teams: Hyderabad (India)
+ 94 initials Shikhar Mohan (India, JSCA) -> SS Mohan  teams: Jharkhand
+ 95 initials Vihaan Malhotra (India, PCA) -> VM Malhotra  teams: Punjab
+ 96 exact    Emanjot Singh Chahal (India, PCA) -> Emanjot Singh Chahal  teams: Punjab
+ 97 dob      Karan Lal (India, CAB) -> Karan Lal  teams: Bengal
+ 98 exact    Mangesh Yadav (India, MPCA) -> Mangesh Yadav  teams: Madhya Pradesh
+ 99 exact    Md Kounain Quraishi (India, JSCA) -> Md Kounain Quraishi  teams: Jharkhand
+100 dob      Nachiket Bhute (India, VCA) -> NN Bhute  teams: Vidarbha
+101 initials Samant Jakhar (India, HCA) -> SD Jakhar  teams: Haryana
+102 dob      Sanvir Singh (India, PCA) -> Sanvir Singh  teams: Punjab, Sunrisers Hyderabad
+103 dob      Yudhvir Singh (India, JKCA) -> Yudhvir Singh  teams: Jammu & Kashmir, Lucknow Super Giants, Rajasthan Royals
+104 dob      Andries Gous (USA, ) -> AGS Gous  teams: Abu Dhabi Knight Riders, Antigua and Barbuda Falcons, Desert Vipers, Edinburgh Castle Rock
+105 dob      Aryan Juyal (India, UPCA) -> Aryan Juyal  teams: Uttar Pradesh
+106 initials Harvansh Pangalia (India, SCA) -> HS Pangalia  teams: Saurashtra
+107 dob      Harvik Desai (India, SCA) -> H Desai  teams: Saurashtra
+108 dob      Kunal Chandela (India, CAU) -> Kunal Chandela  teams: Uttarakhand
+109 dob      Kunal Singh Rathore (India, RCA) -> KS Rathore  teams: Rajasthan, Rajasthan Royals
+110 dob      Robin Minz (India, JSCA) -> R Minz  teams: Jharkhand, Mumbai Indians
+111 dob      Ruchit Ahir (India, SCA) -> R Ahir  teams: Saurashtra
+112 dob      Chetan Sakariya (India, SCA) -> C Sakariya  teams: Kolkata Knight Riders, Saurashtra
+113 exact    Harsh Raj (India, JSCA) -> Harsh Raj  teams: Jharkhand
+114 dob      Ishant Sharma (India, DDCA) -> I Sharma  teams: Delhi, Delhi Capitals, Gujarat Titans
+115 initials M Nidheesh (India, KCA) -> MD Nidheesh  teams: Keralam
+116 NONE     Rishabh Rajput (India, UPCA)
+117 dob      Safvan Patel (India, BCA) -> SD Patel  teams: Baroda
+118 dob      Simarjeet Singh (India, DDCA) -> Pavandeep Singh  teams: Malaysia
+119 exact    Vivek Shelar (India, MACA) -> Vivek Shelar  teams: Maharashtra
+120 exact    Amit Kumar (India, JSCA) -> Amit Kumar  teams: Jharkhand
+121 initials Jhathavedh Subramanyan (India, TNCA) -> J Subramanyan  teams: Tamil Nadu
+122 name     Karthik B Nair (India, KCA) -> Karthik B Nair  teams: Keralam
+123 NONE     Mohit Rathee (India, HCA)
+124 NONE     Rahul Bhutra (India, TNCA)
+125 NONE     Rohan Bhutra (India, TNCA)
+126 dob      Vignesh Puthur (India, KCA) -> V Puthur  teams: Keralam, Mumbai Indians
+127 NONE     Vishal Nishad (India, UPCA)
+128 dob      Daniel Sams (Australia, ) -> DR Sams  teams: Barbados Royals, Barbados Tridents, Essex, Karachi Kings, Lahore Qalandars, Nottinghamshir
+129 dob      David Wiese (South Africa, ) -> D Wiese  teams: Durban's Super Giants, Gulf Giants, Jaffna Kings, Joburg Super Kings, Lahore Qalandars, Na
+130 dob      Matthew Forde (West Indies, ) -> MW Forde  teams: Comilla Victorians, Gulf Giants, Islamabad United, St Lucia Kings, Washington Freedom, Wes
+131 dob      Mohammad Nabi (Afghanistan, ) -> Mohammad Nabi  teams: Dambulla Sixers, Dubai Capitals, Fortune Barishal, Guyana Amazon Warriors, Karachi Kings, 
+132 dob      Nqobani Mokoena (South Africa, ) -> N Mokoena  teams: Dolphins, Paarl Royals, South Africa
+133 dob      Roston Chase (West Indies, ) -> RL Chase  teams: Abu Dhabi Knight Riders, Comilla Victorians, Pretoria Capitals, St Lucia Kings, West Indie
+134 dob      Adam Milne (New Zealand, ) -> AF Milne  teams: Birmingham Phoenix, Karachi Kings, London Spirit, Melbourne Stars, New Zealand, Rajasthan 
+135 dob      Blessing Muzarabani (Zimbabwe, ) -> B Muzarabani  teams: Gulf Giants, Karachi Kings, Kolkata Knight Riders, Zimbabwe
+136 dob      Dilshan Madushanka (Sri Lanka, ) -> D Madushanka  teams: Colts Cricket Club, Dambulla Sixers, Jaffna Kings, Multan Sultans, Sharjah Warriors, Sharj
+137 dob      Fazalhaq Farooqi (Afghanistan, ) -> Fazalhaq Farooqi  teams: Dambulla Sixers, Glamorgan, MI Emirates, Manchester Originals, Nottinghamshire, Rajasthan 
+138 dob      Gerald Coetzee (South Africa, ) -> G Coetzee  teams: Durban's Super Giants, Gujarat Titans, Joburg Super Kings, Mumbai Indians, Seattle Orcas, 
+139 dob      Ottneil Baartman (South Africa, ) -> OEG Baartman  teams: Dolphins, Paarl Royals, Seattle Orcas, South Africa, Sunrisers Eastern Cape, Texas Super K
+140 dob      Umesh Yadav (India, PCA) -> UT Yadav  teams: Gujarat Titans, Punjab
+141 dob      Will O'Rourke (New Zealand, ) -> W O'Rourke  teams: Canterbury, Lucknow Super Giants, New Zealand, Yorkshire
+142 dob      Ajay Mandal (India, CSCSCA) -> Ajay Mandal  teams: Chhattisgarh
+143 dob      Aman Mokhade (India, VCA) -> AR Mokhade  teams: Vidarbha
+144 dob      Ankit Kumar (India, HCA) -> Ankit Kumar  teams: Haryana
+145 dob      Anmolpreet Singh (India, PCA) -> Anmolpreet Singh  teams: Punjab, Sunrisers Hyderabad
+146 NONE     Jay Jain (India, MCA)
+147 dob      Manan Vohra (India, UTCA) -> M Vohra  teams: Chandigarh
+148 dob      Paul Walter (England, ) -> PI Walter  teams: Brisbane Heat, Essex, Manchester Originals, Manchester Super Giants, Peshawar Zalmi, Sharj
+149 NONE     Rahul Kumar (India, PCA)
+150 exact    Arjun Rajput (India, PCA) -> Arjun Rajput  teams: Punjab
+151 NONE     Ayush Vartak (India, MCA)
+152 NONE     Deepesh Devendran (India, TNCA)
+153 exact    Kartik Yadav (India, UPCA) -> Kartik Yadav  teams: Uttar Pradesh
+154 initials Mohit Ulva (India, SCA) -> MM Ulva  teams: Saurashtra
+155 NONE     R S Ambrish (India, TNCA)
+156 dob      Tripuresh Singh (India, MPCA) -> Tripuresh Singh  teams: Madhya Pradesh
+157 initials Varun Bisht (India, VCA) -> V Bisht  teams: Vidarbha
+158 NONE     Abhishek Pathak (India, MPCA)
+159 NONE     Aditya Raval (India, GCA)
+160 NONE     Ashish Siwach (India, HCA)
+161 NONE     Athish SR (India, TNCA)
+162 initials Dinesh Bana (India, HCA) -> DB Bana  teams: Haryana
+163 dob      Hardik Tamore (India, MCA) -> Hardik Tamore  teams: Mumbai
+164 NONE     Rituraj Sharma (India, UPCA)
+165 exact    Tushar Raheja (India, TNCA) -> Tushar Raheja  teams: Tamil Nadu
+166 dob      Jakeem Pollard (West Indies, ) -> JJ Pollard  teams: Barbados Tridents
+167 initials KM Asif (India, KCA) -> KM Asif  teams: Keralam
+168 dob      Kuldip Yadav (India, CAM) -> K Yadav  teams: Mizoram
+169 NONE     Navpreet Singh (India, PCA)
+170 NONE     Pranav Ragavendra (India, TNCA)
+171 initials Sahil Bhaskar (India, PCA) -> SR Bhaskar  teams: Punjab
+172 dob      Sayan Ghosh (India, CAB) -> Sayan Ghosh  teams: Bengal
+173 dob      Tom Balkin (Australia, ) -> Thomas Balkin  teams: Brisbane Heat
+174 NONE     Aniket Rahal (India, CAU)
+175 NONE     Jassinder Singh (India, PCA)
+176 NONE     Jikku Bright (India, KCA)
+177 NONE     Jishan Adil (India, CAP)
+178 NONE     Khairullah Nikmal (Afghanistan, )
+179 NONE     Mayur Patel (India, MPCA)
+180 NONE     Ramesh Kumar (India, PCA)
+181 NONE     Tejpreet Singh (India, PCA)
+182 dob      Chris Green (Australia, ) -> CJ Green  teams: Antigua and Barbuda Falcons, Barbados Royals, Barbados Tridents, Islamabad United, Lancash
+183 dob      Dunith Wellalage (Sri Lanka, ) -> DN Wellalage  teams: Barbados Royals, Colombo Strikers, Colts Cricket Club, Fortune Barishal, Jaffna Kings, Lah
+184 dob      Eathan Bosch (South Africa, ) -> E Bosch  teams: Barbados Royals, Dolphins, Durban's Super Giants, Essex, Middlesex, Pretoria Capitals, Sou
+185 dob      Jason Smith (South Africa, ) -> JF Smith  teams: Dolphins, Durban's Super Giants, MI Cape Town, South Africa
+186 dob      Zak Foulkes (New Zealand, ) -> ZGF Foulkes  teams: Birmingham Bears, Canterbury, Durham, New Zealand
+187 dob      Billy Stanlake (Australia, ) -> B Stanlake  teams: Australia, Hobart Hurricanes
+188 dob      Dushmantha Chameera (Sri Lanka, ) -> PVD Chameera  teams: Dambulla Sixers, Delhi Capitals, Dubai Capitals, Kandy Falcons, Kolkata Knight Riders, Non
+189 dob      Kwena Maphaka (South Africa, ) -> KT Maphaka  teams: Durban's Super Giants, Lions, Mumbai Indians, Paarl Royals, Rajasthan Royals, South Africa
+190 dob      Lizaad Williams (South Africa, ) -> LB Williams  teams: Delhi Capitals, Jaffna Kings, Joburg Super Kings, Pretoria Capitals, South Africa, Titans
+191 dob      Matthew Fisher (New Zealand, ) -> MJ Fisher  teams: New Zealand, Northern Districts
+192 dob      Aarya Desai (India, GUCA) -> Aarya Desai  teams: Gujarat
+193 exact    Adarsh Singh (India, UPCA) -> Adarsh Singh  teams: Uttar Pradesh
+194 dob      Danish Malewar (India, VCA) -> DV Malewar  teams: Mumbai Indians, Vidarbha
+195 NONE     Parth Choudhary (India, MPCA)
+196 dob      Rohan Kunnummal (India, KCA) -> Rohan Kunnummal  teams: Keralam
+197 NONE     Sachin Yadav (India, RCA)
+198 dob      Salman Nizar (India, KCA) -> Salman Nizar  teams: Keralam
+199 NONE     Yajas Sharma (India, DDCA)
+200 NONE     Aman Bhadoriya (India, MPCA)
+201 exact    Arjun Azad (India, UTCA) -> Arjun Azad  teams: Chandigarh
+202 exact    Aryaman Singh (India, HPCA) -> Aryaman Singh  teams: Himachal Pradesh
+203 initials Maxwell Swaminathan (India, MCA) -> M Swaminathan  teams: Mumbai
+204 initials Pugazhendi Akash (India, CAP) -> P Akash  teams: Puducherry
+205 exact    Ritik Tada (India, MPCA) -> Ritik Tada  teams: Madhya Pradesh
+206 exact    Sunny Sandhu (India, TNCA) -> Sunny Sandhu  teams: Tamil Nadu
+207 initials Yash Kadam (India, VCA) -> YD Kadam  teams: Vidarbha
+208 NONE     Anshuman Hooda (India, DDCA)
+209 NONE     Arbind Rai (India, KSCA)
+210 NONE     Atif Mushtaq (India, JKCA)
+211 NONE     Ishant Bhardwaj (India, HCA)
+212 NONE     JJ Basson (South Africa, )
+213 dob      Rakshan Readdi (India, HYCA) -> Rakshan Readdi  teams: Hyderabad (India)
+214 dob      Vidwath Kaverappa (India, KSCA) -> V Kaverappa  teams: Karnataka, Punjab Kings
+215 NONE     Vijay Kumar (India, UPCA)
+216 dob      Blair Tickner (New Zealand, ) -> BM Tickner  teams: Central Districts, Derbyshire, New Zealand
+217 dob      Jayden Seales (West Indies, ) -> JNT Seales  teams: Antigua and Barbuda Falcons, Trinbago Knight Riders, West Indies
+218 dob      Matthew Potts (England, ) -> MJ Potts  teams: Durham, England, MI Cape Town, Northern Superchargers, Sunrisers Leeds
+219 dob      Reece Topley (England, ) -> RJW Topley  teams: Durban's Super Giants, Edinburgh Castle Rockers, England, Mumbai Indians, Northern Superch
+220 dob      Richard Gleeson (England, ) -> RJ Gleeson  teams: Amsterdam Flames, Birmingham Bears, Chennai Super Kings, Durban's Super Giants, Gulf Giant
+221 NONE     Anirudh Singh (India, RCA)
+222 NONE     Anmol Sharma (India, DDCA)
+223 dob      Matthew de Villiers (South Africa, ) -> M De Villiers  teams: Joburg Super Kings, Warriors
+224 NONE     Musaif Ajaz (India, JKCA)
+225 initials Rahul Raj Namala (India, CAU) -> RR Namala  teams: Uttarakhand
+226 dob      Atharva Ankolekar (India, MCA) -> Atharva Ankolekar  teams: Mumbai
+227 NONE     Daksh Kamra (India, HCA)
+228 NONE     Dev Lakra (India, DDCA)
+229 NONE     Eden Apple Tom (India, KCA)
+230 dob      Jordan Thompson (England, ) -> JA Thompson  teams: Birmingham Bears, Birmingham Phoenix, MI Emirates, Southern Brave, Trent Rockets, Warwicks
+231 NONE     Madhav Singh Pathania (India, PCA)
+232 dob      Sairaj Patil (India, MCA) -> Sairaj Patil  teams: Mumbai
+233 dob      Swapnil Singh (India, TNCA) -> Swapnil Singh  teams: Royal Challengers Bengaluru
+234 NONE     Divansh Rawat (India, DDCA)
+235 NONE     Ganesh Suthar (India, HCA)
+236 exact    Jitender Rana (India, HPCA) -> Jitender Rana  teams: Himachal Pradesh
+237 dob      Lalit Yadav (India, OCA) -> LM Yadav  teams: Odisha
+238 NONE     Manit Jasrotia (India, JKCA)
+239 NONE     Parush Mandal (India, MPCA)
+240 NONE     Dheeraj Kumar (India, ACA)
+241 NONE     S Sooraj Varma (India, ACA)
+242 dob      Shubham Khajuria (India, JKCA) -> Shubham Khajuria  teams: Jammu & Kashmir
+243 NONE     Sumeir Zaveri (India, MCA)
+244 NONE     Yash Bhatia (India, DDCA)
+245 dob      Aman Khan (India, CAP) -> Aman Hakim Khan  teams: Puducherry
+246 dob      Atit Sheth (India, BCA) -> A Sheth  teams: Baroda
+247 initials Chiragvir Dhindsa (India, UTCA) -> CS Dhindsa  teams: Chandigarh
+248 NONE     Hrithik Shokeen (India, DDCA)
+249 dob      Mayank Rawat (India, DDCA) -> Mayank Rawat  teams: Delhi, Mumbai Indians
+250 dob      Praveen Dubey (India, KSCA) -> P Dubey  teams: Karnataka, Punjab Kings
+251 dob      Tanush Kotian (India, MCA) -> Tanush Kotian  teams: Mumbai, Rajasthan Royals
+252 dob      Yuvraj Chaudhary (India, CAU) -> Yuvraj Chaudhary  teams: Uttarakhand
+253 NONE     Ajay Yadav (India, DDCA)
+254 dob      Gideon Peters (South Africa, ) -> GG Peters  teams: North West, Pretoria Capitals
+255 NONE     Harsh Tanna (India, MCA)
+256 NONE     Irfan Umair (India, MCA)
+257 NONE     Sayed Irfan Aftab (India, CAB)
+258 initials Sunil Kumar (India, JKCA) -> SR Kumar  teams: Jammu & Kashmir
+259 dob      Divyansh Joshi (India, UPCA) -> D Joshi  teams: Uttar Pradesh
+260 NONE     Kartik Siddhu (India, UPCA)
+261 initials R Rajkumar (India, TNCA) -> R Rajkumar  teams: Tamil Nadu
+262 exact    Rajandeep Singh (India, JSCA) -> Rajandeep Singh  teams: Jharkhand
+263 initials Sammar Gajjar (India, SCA) -> S Gajjar  teams: Saurashtra
+264 NONE     Shubhang Hegde (India, KSCA)
+265 initials Vanshaj Sharma (India, JKCA) -> VY Sharma  teams: Jammu & Kashmir
+266 NONE     Yash Dabas (India, DDCA)
+267 dob      Amshi de Silva (USA, ) -> Amshi de Silva  teams: Abu Dhabi Knight Riders, Tamil Union Cricket and Athletic Club, Texas Super Kings
+268 NONE     Aryan Pandey (India, MPCA)
+269 dob      Ashwanth Valthapa (India, TNCA) -> A Valthapa  teams: United Arab Emirates
+270 dob      Harsh Tyagi (India, DDCA) -> Harsh Tyagi  teams: Delhi
+271 NONE     Luckyraj Vaghela (India, SCA)
+272 NONE     Mopada Ravikiran (India, ACA)
+273 NONE     Rohit Kumar (India, CAB)
+274 dob      Yash Rathod (India, VCA) -> YV Rathod  teams: Vidarbha
+275 NONE     Ankit Dabas (India, DDCA)
+276 NONE     Irfan ul-Haq (India, CAP)
+277 NONE     Jitender Pal (India, CAU)
+278 NONE     Jonty Sidhu (India, DDCA)
+279 NONE     Pavan Shankar (India, CAP)
+280 NONE     Rohan Rana (India, DDCA)
+281 NONE     Siddhant Bansal (India, DDCA)
+282 NONE     Sumit Sharma (India, PCA)
