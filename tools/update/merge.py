@@ -38,20 +38,20 @@ def ab(n):
     return (''.join(x[0] for x in w)[:4] if len(w) >= 2 else n[:3]).upper()
 # Cricsheet sometimes renames players between downloads (e.g. "Salil Arora" -> "S Arora"). Learn the name the
 # site already uses for each registry id by lining up rerun matches with the same matches on the site.
-H = {}
+# Only performer rows whose runs/balls (or wickets/runs) agree are used, and each id takes its most common name.
+# (Key-moment lists are NOT used: they are ordered by model swing, which shifts when the model is refit.)
+HV = collections.defaultdict(collections.Counter)
 for c, lst in packs.items():
     path = os.path.join(SITE, 'ch', pre + 'c_' + c.replace(' ', '_') + '.bin')
     if not os.path.exists(path): continue
     S0 = {x['id']: x for x in json.loads(gzip.decompress(open(path, 'rb').read()))['m']}
     for x in lst:
         s = S0.get(x['id'])
-        if not s: continue
+        if not s or x['id'] in NEW: continue
         for a, b in zip(x['pf'], s['pf']):
             for ra, rb in zip(a, b):
-                if ra[0] >= 0 and rb[0] >= 0: H[P[ra[0]]] = core['players'][rb[0]]
-        for qa, qb in zip(x['m'], s['m']):
-            for k in (1, 2):
-                if qa[k] >= 0 and qb[k] >= 0: H[P[qa[k]]] = core['players'][qb[k]]
+                if ra[0] >= 0 and rb[0] >= 0 and ra[1:] == rb[1:]: HV[P[ra[0]]][core['players'][rb[0]]] += 1
+H = {h: c.most_common(1)[0][0] for h, c in HV.items()}
 pname = lambda r: H.get(P[r]) or names.get(P[r], P[r])
 rev = {}
 for h, n in names.items(): rev.setdefault(n, h)
