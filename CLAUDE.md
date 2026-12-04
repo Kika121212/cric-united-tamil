@@ -32,7 +32,7 @@ Auction planner: `apLoad`, `apCalc`, `apCands`, `apXIBuild` (auto XI), `apXIRate
 `tools/update/` appends matches from a newer Cricsheet `all_json.zip` without touching what is already on the site (last run 2026-12-04: +257 matches, data to 2026-12-02). Unzip to its own folder (e.g. `D:\Claude\cs_new`), then per gender (`m`, `w`) in a scratch work dir outside the repo:
 1. `python -I tools/update/extract.py <json dir> <work dir> <m|w> site` (league keys learned from the site's own chunks; writes `new_ids.json`)
 2. in the work dir run `pipeline_scripts/t20_build.py`, `t20_compact.py`, `t20_wp.py`, `t20_packs.py` (unchanged originals, relative paths)
-3. `python -I tools/update/merge.py <work dir> <m|w> site` (run m then w, never in parallel: both rewrite `index.html`)
+3. `python -I tools/update/merge.py <work dir> <m|w> site [refresh_ids.json]` (run m then w, never in parallel: both rewrite `index.html`; the optional list replaces matches already on the site with the rerun version)
 It updates the league chunks `ch/[w_]c_*.bin`, the inline core chunk, `ps/[m|w]x.txt` and `sc|wsc/`. Players are matched by Cricsheet registry id to the name the site already shows (Cricsheet renames players, e.g. Salil Arora → S Arora). **Not updated** (their pipeline inputs were never exported): player profiles `p/ wp/`, stats boards/ratings/WAR/records in `ps/`, XI ratings `xi/ wxi/`, `pmeta`, `grid`, `scout`, `lab`, `w2`, `ext`. New matches show "No team sheet is recorded" in Playing XI.
 
 ## Deploy

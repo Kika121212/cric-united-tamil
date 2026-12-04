@@ -4,13 +4,17 @@ Updates: ch/[w_]c_<league>.bin (matches, venues, Elo, luck, comebacks, collapses
 the inline core chunk in index.html (leagues, league-year rows, teams, players, global WPA leaders),
 ps/<g>x.txt (match index) and sc|wsc/<league>.txt (scorecards).
 Names (players, teams, venues) are matched by text; new ones are appended so existing indices stay valid.
-Usage: python -I tools/update/merge.py <work dir> <m|w> <site dir>"""
+Usage: python -I tools/update/merge.py <work dir> <m|w> <site dir> [refresh_ids.json]
+Optional refresh list: match ids already on the site to replace with the rerun version (used once to fix win chances
+for first innings past 300 runs, see the grid fix in pipeline_scripts/t20_wp.py)."""
 import base64, collections, gzip, json, os, pickle, re, sys
 import numpy as np, pandas as pd
 WD, G, SITE = [os.path.abspath(a) if i != 1 else a for i, a in enumerate(sys.argv[1:4])]
 HERE = os.path.dirname(os.path.abspath(__file__)); PIPE = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'pipeline_scripts')
 os.chdir(WD)
 NEW = set(json.load(open('new_ids.json')))
+REF = set(json.load(open(sys.argv[4]))) if len(sys.argv) > 4 else set()
+ADD = NEW | REF
 packs = pickle.load(open('t20_packs_raw.pkl', 'rb')); maps = pickle.load(open('t20_maps.pkl', 'rb')); names = pickle.load(open('t20_names.pkl', 'rb'))
 P, TEAMS = maps['players'], maps['teams']
 W = pickle.load(open('t20_swings.pkl', 'rb'))
@@ -68,11 +72,12 @@ def chunk_path(c): return os.path.join(SITE, 'ch', pre + 'c_' + c.replace(' ', '
 done = collections.Counter(); touched = set()
 CHK = {}
 for c, lst in packs.items():
-    new = [x for x in lst if x['id'] in NEW]
+    new = [x for x in lst if x['id'] in ADD]
     if not new: continue
     path = chunk_path(c)
     if not os.path.exists(path): print('  no chunk for league', c, '- skipped', len(new)); continue
     o = json.loads(gzip.decompress(open(path, 'rb').read()))
+    o['m'] = [x for x in o['m'] if x['id'] not in REF]
     have = {x['id'] for x in o['m']}
     vi = {v: i for i, v in enumerate(o['venues'])}
     for x in new:
@@ -115,9 +120,10 @@ for c, lst in packs.items():
             if act == 0 and exp > .85: a[3] += 1
     o['luck'] = sorted([[t, v[0], round(v[1], 2), v[2], v[3]] for t, v in lk.items() if v[0] >= 20], key=lambda r: -r[2])
     # comebacks / collapses: old entries kept, new matches added, then re-ranked
-    cb = list(o['cb']); col = list(o['col'])
+    cb = [] if REF else list(o['cb']); col = [] if REF else list(o['col'])   # with replacements, rank every match again
     for x in ms:
         q = x.pop('_q', None)
+        if q is None and REF and x['p']: q = np.array([B62.index(ch) / 61 for ch in x['p']])
         if q is None or x['dl'] or x['r'] not in ('runs', 'wickets') or x['w'] < 0: continue
         n1 = x['n1']; w1 = x['w'] == x['t1']; qw = q if w1 else 1 - q
         i = int(np.argmin(qw[1:])) + 1; cb.append([x['id'], x['w'], round(float(qw[i]) * 1000), i])
@@ -160,6 +166,7 @@ core['glob'] = dict(bat=[[SP(i), round(float(r.w), 2), int(r.b), int(r.n)] for i
 
 # ---------- match index ps/<g>x.txt (same rules as mx.py) ----------
 MXP = os.path.join(SITE, 'ps', G + 'x.txt'); MXD = dec64(open(MXP).read()); mx = MXD['mx']
+mx['rows'] = [r for r in mx['rows'] if r[0] not in REF]
 mhave = {r[0] for r in mx['rows']}
 mteam = {t: i for i, t in enumerate(mx['teams'])}; mven = {v: i for i, v in enumerate(mx['venues'])}; mcomp = {c: i for i, c in enumerate(mx['comps'])}
 B36 = '0123456789abcdefghijklmnopqrstuvwxyz'
@@ -182,7 +189,7 @@ for c, lst in packs.items():
     if c not in touched: continue
     if c not in mcomp: mcomp[c] = len(mx['comps']); mx['comps'].append(c)
     for m in lst:
-        if m['id'] not in NEW or m['id'] in mhave or not m.get('p'): continue
+        if m['id'] not in ADD or m['id'] in mhave or not m.get('p'): continue
         q = np.array([int(m['p'][i:i + 2], 36) / 1000 for i in range(0, len(m['p']), 2)])
         if len(q) < 8: continue
         idx = np.linspace(0, len(q) - 1, 24).round().astype(int); cv = ''.join(B36[min(35, int(round(q[i] * 35)))] for i in idx)
@@ -212,7 +219,7 @@ scs = scs.replace("d=d[d.inn.isin([1,2])]", "d=d[d.inn.isin([1,2])&d.mid.isin(NE
 scs = scs[:scs.index('tot=0;res={}')]
 assert 'names.get(P[p],P[p])' in scs
 scs = scs.replace('names.get(P[p],P[p])', 'PN(p)').replace('KI={k:i for i,k in enumerate(K)};', 'KI=collections.defaultdict(lambda:-99,{k:i for i,k in enumerate(K)});')  # women have no "handled the ball"
-sns = {'NEW': list(NEW), 'PN': pname}; exec(compile(scs, 'sc.py', 'exec'), sns)
+sns = {'NEW': list(ADD), 'PN': pname}; exec(compile(scs, 'sc.py', 'exec'), sns)
 K = maps['kinds']; nsc = 0
 for c, C in sns['chunks'].items():
     if c not in touched: continue
@@ -232,7 +239,7 @@ for c, C in sns['chunks'].items():
         if n not in kidx: kidx[n] = len(S['K']); S['K'].append(n)
         return kidx[n]
     for mid, rec in C['M'].items():
-        if mid in S['M']: continue
+        if mid in S['M'] and int(mid) not in REF: continue
         for inn in rec['i']:
             if not inn: continue
             inn['b'] = [[SN(r[0])] + r[1:5] + [SK(r[5]), SN(r[6]), SN(r[7])] + r[8:] for r in inn.get('b', [])]
