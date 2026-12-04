@@ -33,7 +33,7 @@ for f in range(5):
     r=HistGradientBoostingRegressor(max_depth=3,learning_rate=0.06,max_iter=150,min_samples_leaf=800,l2_regularization=10,random_state=0).fit(tr[F1],tr.rem)
     a.loc[te,'mu']=r.predict(a.loc[te,F1]).clip(min=0)
 tt=a[a.trainable]; res=np.abs(tt.rem-tt.mu); x=np.sqrt(tt.bl.values); A=np.vstack([x,np.ones_like(x)]).T; sdp=np.linalg.lstsq(A,res.values*1.2533,rcond=None)[0]; print('sd params',sdp.round(3),round(time.time()-t0),'s')
-G=np.arange(40,301); pairs=a[['par','tb']].drop_duplicates(); pairs['key']=np.arange(len(pairs)); a=a.merge(pairs,on=['par','tb'],how='left')
+G=np.arange(40,451); pairs=a[['par','tb']].drop_duplicates(); pairs['key']=np.arange(len(pairs)); a=a.merge(pairs,on=['par','tb'],how='left')
 C=np.zeros((len(pairs),len(G)))
 for r in pairs.itertuples():
     g=pd.DataFrame({'need':G+1,'wl':10,'bl':r.tb,'target':G+1,'par':r.par,'tb':r.tb}); g['rrr_c']=(g.need/g.bl*6).clip(upper=30); g['gap']=g.target-g.par; g['wb']=10.0; g['nor']=g.need/(10*g.bl/6+1); g['tbf']=g.tb/120
