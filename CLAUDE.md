@@ -17,7 +17,7 @@ Auction planner: `apLoad`, `apCalc`, `apCands`, `apXIBuild` (auto XI), `apXIRate
 ## Conventions / gotchas
 - Data shards load with `ldPSF(kind)` from `ps/<m|w><kind>.txt` (base64 gzip JSON).
 - `window._apdbg()` and `window._xdbg()` expose planner internals for tests.
-- localStorage keys are versioned (`ap3|…`, `apmy3|…`); bump the number when squad data changes, or users keep a stale squad.
+- localStorage keys are versioned (`ap4|…`, `apmy4|…`); bump the number when squad data changes, or users keep a stale squad.
 - **Design system lives in ui21** (`#ds21` stylesheet, kept last in `<head>` by a MutationObserver so it overrides the per-feature sheets). Theme "Stadium Night": floodlight indigo base, `--brand` cricket-ball crimson for actions/active states, `--accent` trophy gold for data highlights (bars, scores), `--night1/2/3` for the broadcast banner gradient (`.hbn`, `.pfh`, `.sb`). Other tokens: `--bg --card --card2 --ink --mute --line --brand-ink --accent-ink --gold --ring`. The top bar and footer are dark in both themes. Change tokens there rather than adding hex colours in features.
 - **Fonts are variables**: `--fd` (Bebas Neue, display, one weight; `font-synthesis-weight:none` stops fake bold) and `--fb` (Source Sans 3). Every feature style uses `var(--fd)` / `var(--fb)`; don't write font names directly.
 - **Team colours are data, not theme**: `BRAND` (team-name regex → colour), `bcol`, `pairCols`, `--t1/--t2`, `--tc`. Never recolour these. Gold `#F2B705` also means "six" in charts, so don't blanket-replace hexes.

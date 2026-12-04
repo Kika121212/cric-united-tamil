@@ -1728,8 +1728,8 @@ APC={'Powerplay hitter':'#E5383B','Top-order batter':'#2F6BEB','Anchor':'#1F9D6B
 APH={IPL:'India',WPL:'India',SMAT:'India',BBL:'Australia',WBBL:'Australia',PSL:'Pakistan',SA20:'South Africa',BPL:'Bangladesh',Blast:'England',Hundred:'England',LPL:'Sri Lanka'},
 APD0={IPL:8,WPL:5};
 let apLeftT=40,apTeam=null,APX=null,apFresh=false,apW=null,apSpin=.4,apFit=null,apEx=new Set(),apExN=new Set(),apGI=null,apMsg='',apN=25,apSq=[],apBud=120,apSpent=null,apOv=null,apInL=true,APD=null,APK='',apLK='',apQ='';
-function apSave(){try{localStorage.setItem('ap3|'+GEN+'|'+LG+'|'+(apTeam||''),JSON.stringify({n:apN,sq:apSq,b:apBud,s:apSpent,o:apOv,l:apInL,t:apLeftT}))}catch(e){}}
-function apLoadSt(){const k=GEN+'|'+LG+'|'+(apTeam||'');if(apLK===k)return;apLK=k;apN=25;apSq=[];apBud=120;apSpent=null;apOv=null;apInL=!apTeam;apFresh=!!apTeam;apLeftT=40;try{const o=JSON.parse(localStorage.getItem('ap3|'+k)||'null');if(o){apFresh=false;apN=Math.min(25,Math.max(11,o.n|0||25));apSq=Array.isArray(o.sq)?o.sq:[];apBud=o.b||120;apSpent=o.s;apOv=o.o;apInL=o.l!==false;if(o.t!=null)apLeftT=o.t}}catch(e){}}
+function apSave(){try{localStorage.setItem('ap4|'+GEN+'|'+LG+'|'+(apTeam||''),JSON.stringify({n:apN,sq:apSq,b:apBud,s:apSpent,o:apOv,l:apInL,t:apLeftT}))}catch(e){}}
+function apLoadSt(){const k=GEN+'|'+LG+'|'+(apTeam||'');if(apLK===k)return;apLK=k;apN=25;apSq=[];apBud=120;apSpent=null;apOv=null;apInL=!apTeam;apFresh=!!apTeam;apLeftT=40;try{const o=JSON.parse(localStorage.getItem('ap4|'+k)||'null');if(o){apFresh=false;apN=Math.min(25,Math.max(11,o.n|0||25));apSq=Array.isArray(o.sq)?o.sq:[];apBud=o.b||120;apSpent=o.s;apOv=o.o;apInL=o.l!==false;if(o.t!=null)apLeftT=o.t}}catch(e){}}
 (function(){const s=document.createElement('style');s.textContent=`
 .apst{display:flex;align-items:center;gap:10px;margin:2px 0 10px}.apst i{flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--onaccent);display:grid;place-items:center;font:800 13px var(--fb),sans-serif;font-style:normal}
 .apn{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0 4px}.apn button{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 24px var(--fb),sans-serif;cursor:pointer}.apn b{font:800 56px/1 var(--fb),sans-serif;min-width:84px;text-align:center}
@@ -2091,8 +2091,8 @@ BOARDS.ps.pre=async B=>{const D=B.data;if(D.cols.includes('f50'))return;let E;tr
 const XSL=['Opener','Opener / top order','Top order','Anchor / builder','Builder','Finisher','Finisher / all-rounder','Bowler','Bowler','Bowler','Bowler'];
 const XDEF=['Powerplay hitter','Top-order batter','Top-order batter','Anchor','Middle-overs builder','Finisher','Finisher'];
 let apMy=Array(11).fill(null),apMyK='',apSugOn=false,apPoolC=null,apPoolK='',apCur=null;
-function apMyLoad(){const k=GEN+'|'+LG+'|'+apTeam;if(apMyK===k)return;apMyK=k;apMy=Array(11).fill(null);apSugOn=false;try{const o=JSON.parse(localStorage.getItem('apmy3|'+k)||'null');if(Array.isArray(o)&&o.length===11)apMy=o}catch(e){}}
-function apMySave(){try{localStorage.setItem('apmy3|'+apMyK,JSON.stringify(apMy))}catch(e){}}
+function apMyLoad(){const k=GEN+'|'+LG+'|'+apTeam;if(apMyK===k)return;apMyK=k;apMy=Array(11).fill(null);apSugOn=false;try{const o=JSON.parse(localStorage.getItem('apmy4|'+k)||'null');if(Array.isArray(o)&&o.length===11)apMy=o}catch(e){}}
+function apMySave(){try{localStorage.setItem('apmy4|'+apMyK,JSON.stringify(apMy))}catch(e){}}
 function apMk(c){const i=c.inf||{},cat=apCat(c);return{c,x:apV(c),cat,ty:apTy(c),bowls:cat==='bowl'||(cat==='ar'&&(i.ov!=null?i.ov>=10:c.roles.some(r=>APW.includes(r)))),os:apOS(c),i,u:apU(c)}}
 function apMySlots(){const sq=apCur.sq,m=new Map(sq.map(c=>[c.name,c]));return apMy.map(n=>n&&m.get(n)?apMk(m.get(n)):null)}
 function apPoolList(D){const k=GEN+LG+(D===APD?'':'x');if(apPoolC&&apPoolK===k)return apPoolC;const L=((APX&&APX.pool)||[]).map(p=>{const c=apResolve(D,p);c.pool=true;return c});apPoolC=L;apPoolK=k;return L}
