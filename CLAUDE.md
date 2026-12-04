@@ -11,6 +11,7 @@ One self-contained web page (men's and women's T20 from Cricsheet). Originally a
 
 ## Main features and where they live (search app.js for these names)
 Matches centre (`rMatches`, `mxCard`), Stories (`rStories`, `rOTD`, `rBday`), Teams, Players (`rPStats` boards `BOARDS.ps`, `PDEFS`), Venues, More (`rMore`: compare, overseas, **auction planner `rPlan`**, simulator, officials, match fingerprints `rFP`).
+**IPL 2027 auction list rule (owner):** in the IPL planner, every suggestion (Who to buy, auto-fill, XI gap filler, Rising stars, Bargain radar, associate finds) must come only from the official auction list, in the role it gives. Data: `site/ps/mauc.txt` (`AUC`/`AUCM`, `apInAuc`, `apAucHTML`), built by `tools/auction/match_auction.py` from `tools/auction/ipl2027_auction_list.json` (extracted from the PDF with pdfplumber). Matching is by date of birth + surname; check `tools/auction/match_report.txt` after a new list. Reserve price is the floor for estimated prices.
 Auction planner: `apLoad`, `apCalc`, `apCands`, `apXIBuild` (auto XI), `apXIRate`, **`apXIBoth`** (auto XI left, build-your-own right: `apMineHTML`, `apPlans`, `apSuggest`, `apSugHTML`), `apScoreAll` (squad score).
 
 ## Conventions / gotchas
