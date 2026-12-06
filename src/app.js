@@ -2033,7 +2033,7 @@ window._xdbg=()=>({apCur,apSuggest,apPlans,apMySlots,apSlotCands,apPoolList,apRi
    Data: ps/mfg.txt (tools/form/build_form.py): last-12-month T20 form for every player on the auction list. */
 const NOLG=k=>k==='cmp'||k==='scout'||k==='form';
 let fgOrig2='',fgT=0,FG=null,fgComp='ALL',fgRole='',fgNeed='',fgOrig='',fgCap='',fgMax=0,fgSort='score',fgSel=null,fgFSort='mom',fgFStat='',fgQ='';
-const fgLoad=async()=>{if(FG)return FG;FG=(await ldPSF('fg')).fg;FG.P.forEach(p=>{p.k=p.sr});return FG};
+const fgLoad=async()=>{if(!APX){try{APX=(await ldPSF('a')).ap}catch(e){}}try{await ldST()}catch(e){}if(FG)return FG;FG=(await ldPSF('fg')).fg;FG.P.forEach(p=>{p.k=p.sr});return FG};
 const fgN=(v,d=1)=>v==null||!isFinite(v)?'—':(+v).toFixed(d),fgI=v=>v==null?'—':Math.round(v).toLocaleString('en-IN'),
  fgSR=(r,b)=>b?r/b*100:null,fgEc=(r,b)=>b?r/b*6:null,fgOv=b=>Math.floor(b/6)+(b%6?'.'+b%6:''),fgPc=(a,b)=>b?a/b*100:null,
  fgPr=l=>l>=100?'₹'+String(+(l/100).toFixed(2))+' cr':'₹'+l+' L',
@@ -2117,16 +2117,48 @@ function fgDetail(p){const tabs=Object.keys(fgGrp).filter(k=>p.s&&p.s[k]),g=tabs
   <p>${esc(p.bh||'')}${p.bs?' · '+esc(p.bs):''} · reserve <b>${fgPr(p.pr)}</b> · ${p.cu==='C'?'Capped':p.cu==='U'?'Uncapped':'Associate'}${p.t26?' · IPL 2026: '+esc(p.t26):''}</p>
   ${p.cs?`<p class="fg-mute">Cricsheet name: ${esc(p.cs)}${p.teams&&p.teams.length?' · played for '+p.teams.map(esc).join(', '):''}${p.last?' · last match '+fgDate(+p.last.replace(/-/g,''))+' ('+fgDays(p.last)+' days ago)':''}</p>`:''}<div class="fg-tags">${fgTags(p)}</div></div>
   ${p.score!=null?`<div class="fg-gauge" style="--v:${p.score}"><b>${p.score}</b><small>scout score</small></div>`:''}</div>`;
- if(!s)return head+`<p class="note">${p.cs?'No T20 match for this player in the last 12 months (last match '+(p.last||'unknown')+').':'This player has no ball-by-ball T20 data on Cricsheet, so there are no stats to show.'}</p>`;
+ if(!s)return head+`<p class="note">${p.cs?'No T20 match for this player in the last 12 months (last match '+(p.last||'unknown')+').':'This player has no ball-by-ball T20 data on Cricsheet, so there are no stats to show.'}</p>`+fgBid(p);
  const dna=p.dna||{},sim=(L,t)=>L&&L.length?`<p class="fg-sim">${t}: ${L.map(x=>`<b>${esc(x[0])}</b> <small>${x[1]}% similar</small>`).join(' · ')}</p>`:'';
  return head+`<div class="fg-row">${tabs.map(k=>fgChip('fgg',k,g,fgGrp[k]+' ('+p.s[k].m+')')).join('')}</div>
   <div class="fg-grid"><div>${fgImpact(s)}${fgBatTable(s)}${fgBowlTable(s)}${fgField(s,p)}</div>
   <div>${dna.bat||dna.bowl?`<h4>Player DNA</h4><p class="fg-note">Percentiles against every player with 60+ balls in the last 12 months (all T20s).</p>`:''}
   ${dna.bat?`<div class="fg-dna"><div class="fg-dt">Batting · <b>${esc(p.arch_b||'')}</b></div><svg class="fg-radar" data-k="bat" viewBox="0 0 260 230"></svg>${sim(p.sim_b,'Bats like (IPL 2026)')}</div>`:''}
   ${dna.bowl?`<div class="fg-dna"><div class="fg-dt">Bowling · <b>${esc(p.arch_w||'')}</b></div><svg class="fg-radar" data-k="bowl" viewBox="0 0 260 230"></svg>${sim(p.sim_w,'Bowls like (IPL 2026)')}</div>`:''}
-  ${fgLens(p)}${p.prev?fgPrev(p):''}</div></div>${fgLog(p)}`}
+  ${fgLens(p)}${fgBid(p)}${p.prev?fgPrev(p):''}</div></div>${fgLog(p)}`}
 function fgPrev(p){const a=p.s.ALL,b=p.prev,row=(n,x,y,d,lo)=>{const c=x==null||y==null?'':(lo?y<x:y>x)?'up':(lo?y>x:y<x)?'down':'';return `<tr><td>${n}</td><td>${fgN(x,d)}</td><td class="${c}">${fgN(y,d)}</td></tr>`};
  return `<h4>Year on year</h4><div class="tw"><table class="fg-t fg-yoy"><tr><th></th><th>Previous 12 m</th><th>Last 12 m</th></tr>${row('Matches',b.m,a.m,0)}${row('Runs',b.r,a.r,0)}${row('Strike rate',fgSR(b.r,b.b),fgSR(a.r,a.b),1)}${row('Wickets',b.w,a.w,0)}${row('Economy',fgEc(b.rc,b.bb),fgEc(a.rc,a.bb),2,1)}${row('Form pts / match',b.fp,a.fp,1)}</table></div>`}
+/* ---------- likely bidders: which franchises are short of this kind of player ---------- */
+let FGT=null;
+const FG_WANT={wk:3,top:4,fin:3,ar:4,pace:7,spin:4},FG_WW={wk:1.3,top:1,fin:1,ar:1.2,pace:1,spin:1.1},
+ FG_NN={wk:'keeper',top:'top-order batter',fin:'finisher',ar:'all-rounder',pace:'pace bowler',spin:'spinner'};
+function fgTeams(){if(FGT)return FGT;if(!APX||!APX.squads)return null;const out={},T=APX.t||{},means=APX.means||{},eff=h=>h&&h.pace&&h.spin&&h.pace[1]&&h.spin[1]?(h.pace[1]-h.spin[1])/h.pace[1]:null;
+ Object.keys(APX.squads).forEach(k=>{const L=APX.squads[k].p.map(e=>{const s=e[1]>=0?stOf(e[1]):null,x=e[5]||{};return{e,pos:x.pos||(s&&s.pos)||0,type:s?s.type:'',hand:s?s.hand:''}}),n=f=>L.filter(f).length;
+  const isTop=o=>o.e[2]!=='bowl'&&o.pos>0&&o.pos<=3.5,st={wk:n(o=>o.e[3]),top:n(isTop),fin:n(o=>o.e[2]!=='bowl'&&o.pos>=5),ar:n(o=>o.e[2]==='ar'),pace:n(o=>o.e[2]!=='bat'&&o.type==='Pace'),spin:n(o=>o.e[2]!=='bat'&&o.type==='Spin')};
+  const h=T[k]&&T[k].home,e=eff(h),m0=means.effE??.094;
+  out[k]={name:APX.squads[k].name,st,n:L.length,os:n(o=>o.e[4]),lhTop:n(o=>isTop(o)&&o.hand==='Left'),ground:e==null?'':e>=m0+.03?'spin':e<=m0-.03?'pace':'',venue:h&&h.venues?h.venues[0]:''}});
+ return FGT=out}
+function fgCatsP(p){const a=p.s&&p.s.ALL,o=[],b=a&&a.bat||[],pos=a&&a.pos||0,sr=x=>x&&x[1]>=20?x[0]/x[1]*100:0;
+ if(p.role==='wk')o.push('wk');if(p.role==='ar')o.push('ar');
+ if(p.role!=='bowl'){if((pos&&pos<=3.5)||sr(b[0])>=145||(!a&&p.role!=='ar'))o.push('top');if(pos>=5||sr(b[2])>=165)o.push('fin')}
+ if((p.role==='bowl'||p.role==='ar')&&p.bt)o.push(p.bt==='Spin'?'spin':'pace');return [...new Set(o)]}
+function fgBidders(p){const TT=fgTeams();if(!TT)return null;const os=p.c!=='India',cs=fgCatsP(p),lh=/^L/.test(p.bh||''),res=[];
+ Object.keys(TT).forEach(k=>{const t=TT[k],room=Math.max(0,25-t.n),osL=Math.max(0,8-t.os);if(!room||(os&&!osL))return;let sc=0;const why=[],need=[];
+  cs.forEach(c=>{const sh=FG_WANT[c]-t.st[c];if(sh>0){sc+=Math.min(sh,2)*FG_WW[c];need.push(c);why.push(`short of ${c==='ar'?'an':'a'} ${FG_NN[c]} (${t.st[c]} of ${FG_WANT[c]})`)}});
+  if(p.t26===k){sc+=1.5;why.push('he played for them in IPL 2026')}
+  if(lh&&cs.includes('top')&&!t.lhTop&&need.length){sc+=.8;why.push('no left-hander in their top order')}
+  if(cs.includes('spin')&&t.ground==='spin'){sc+=.6;why.push('home ground helps spin')}
+  if(cs.includes('pace')&&t.ground==='pace'){sc+=.6;why.push('home ground helps pace')}
+  if(!need.length&&p.t26!==k)return;
+  if(os&&osL<=2){sc*=.7;why.push(`only ${osL} overseas place${osL===1?'':'s'} left`)}
+  if(room<=3){sc*=.7;why.push(`only ${room} squad place${room===1?'':'s'} left`)}
+  sc*=.85+room/40;if(p.score!=null)sc*=.75+p.score/200;
+  res.push({k,t,sc,why,need})});
+ res.sort((a,b)=>b.sc-a.sc);return{L:res,short:res.filter(r=>r.need.length).length,cs}}
+function fgBid(p){const B=fgBidders(p);if(!B)return '';const L=B.L.slice(0,4),lv=B.short>=5?['High','hi']:B.short>=3?['Medium','md']:B.short?['Low','lo']:['Little','lo'];
+ const fit=s=>s>=3?'Strong fit':s>=1.8?'Good fit':'Possible';
+ return `<div class="fg-bid"><h4>Likely bidders</h4><p class="fg-note"><span class="fg-dm ${lv[1]}">${lv[0]} demand</span> ${B.short} of ${Object.keys(fgTeams()).length} franchises are short of a role he fills${B.cs.length?' ('+B.cs.map(c=>FG_NN[c]).join(', ')+')':''}.</p>
+  ${L.length?L.map(r=>`<div class="fg-bt" style="--tc:${bcolN(r.t.name)||'var(--brand)'}"><div><b>${esc(r.k)}</b><small>${esc(r.t.name)}</small></div><span class="fg-fit">${fit(r.sc)}</span><p>${esc(r.why.join(' · '))}</p></div>`).join(''):'<p class="note">No franchise is short of this kind of player in its retained squad.</p>'}
+  <details class="fg-how"><summary>How this is worked out</summary><p>From each franchise's retained 2027 squad: how many keepers (target 3), top-order batters (4), finishers (3), all-rounders (4), pace bowling options (7) and spin options (4, both counting all-rounders) it already has, overseas places left (8) and squad places left (25). A team scores for every role this player fills where it is short, plus extra if he played for them in IPL 2026, if he is a left-handed top-order batter and they have none, and if their home ground suits his bowling. More open squad places raise the score, fewer than 3 overseas or squad places left lower it, and the scout score scales it. Purses are not modelled.</p></details></div>`}
 function fgDrawDNA(root,p){root.querySelectorAll('.fg-radar').forEach(svg=>{const k=svg.dataset.k,v=p.dna[k],ax=k==='bat'?FG.BATF:FG.BOWLF,n=ax.length,cx=130,cy=112,R=78,pt=(i,r)=>[cx+r*Math.sin(i/n*2*Math.PI),cy-r*Math.cos(i/n*2*Math.PI)];
  let h='';[25,50,75,100].forEach(q=>{h+=`<polygon points="${ax.map((_,i)=>pt(i,R*q/100).join(',')).join(' ')}" class="fg-rg"/>`});
  ax.forEach((a,i)=>{const[x,y]=pt(i,R),[lx,ly]=pt(i,R+18);h+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" class="fg-rg"/><text x="${lx}" y="${ly}" class="fg-rl" text-anchor="${lx<cx-5?'end':lx>cx+5?'start':'middle'}">${a}${v[i]==null?'':' '+v[i]}</text>`});
@@ -2189,6 +2221,8 @@ document.addEventListener('input',e=>{const t=e.target;if(!t.matches||!t.matches
 .fg-radar{width:100%;max-width:380px;display:block;margin:0 auto}.fg-rg{fill:none;stroke:var(--line);stroke-width:1}.fg-rl{font:600 9.5px var(--fb);fill:var(--mute)}.fg-rp{stroke-width:2;fill-opacity:.25}.fg-rp.bat{fill:var(--brand);stroke:var(--brand)}.fg-rp.bowl{fill:var(--accent);stroke:var(--accent)}
 .fg-sim{font-size:13px;margin:4px 0}.fg-sim small{color:var(--mute)}
 .fg-lens{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:4px 12px 8px}.fg-lens ul{margin:4px 0;padding-left:18px;font-size:13.5px}.fg-lens li{margin:4px 0}
+.fg-bid{margin-top:12px}.fg-bid h4{margin-bottom:2px}.fg-dm{display:inline-block;font:600 11px/1 var(--fb);text-transform:uppercase;letter-spacing:.06em;padding:4px 8px;border-radius:999px;margin-right:6px;color:#fff;background:#1F9D6B}.fg-dm.md{background:#C98A00}.fg-dm.hi{background:var(--brand)}
+.fg-bt{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--tc);border-radius:12px;padding:8px 12px;margin:6px 0}.fg-bt b{font:400 20px/1 var(--fd);letter-spacing:.03em}.fg-bt small{display:block;color:var(--mute);font-size:12px}.fg-bt p{grid-column:1/-1;margin:2px 0 0;font-size:13px;color:var(--ink)}.fg-fit{font:600 11px/1 var(--fb);text-transform:uppercase;letter-spacing:.05em;color:#1A1405;background:var(--accent);padding:4px 8px;border-radius:999px}
 .fg-yoy .up,.fg-form b.up{color:#2E9E5B}.fg-yoy .down,.fg-form b.down{color:#C9772B}
 .fg-bars{display:flex;gap:6px;align-items:flex-end;height:130px;padding:6px 4px 20px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow-x:auto}
 .fg-bar{flex:1 0 34px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;position:relative}.fg-bar i{display:block;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,var(--brand),var(--night2))}.fg-bar.old{opacity:.4}
