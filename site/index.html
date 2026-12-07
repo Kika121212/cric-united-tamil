@@ -2333,6 +2333,7 @@ function fgDrawDNA(root,p){root.querySelectorAll('.fg-radar').forEach(svg=>{cons
 const FG_FSORT={mom:['Momentum (last 5 vs year)',p=>{const f=fgForm(p);return f.mom??-1}],fp:['Form points / match',p=>p.s&&p.s.ALL?p.s.ALL.fp:-1],yoy:['Year-on-year change',p=>fgYoY(p)??-9],
  m:['Matches (12 m)',p=>p.s&&p.s.ALL?p.s.ALL.m:-1],m90:['Matches (90 days)',p=>p.m90??-1],last:['Most recent match',p=>p.last?-fgDays(p.last):-9999],score:['Scout score',p=>p.score??-1],pr:['Reserve price',p=>p.pr],sr:['Auction list order',p=>-p.sr]};
 async function rFormG(body){body.innerHTML='<p class="note">Loading the auction form guide…</p>';try{await fgLoad()}catch(e){body.innerHTML='<p class="note">The auction form guide could not be loaded.</p>';return}
+ if(fgView==='st')return rSST(body);
  const all=FG.P.filter(fgPass),st=p=>fgForm(p).k,q=fgQ.trim().toLowerCase();
  let L=all.filter(p=>(!fgFStat||st(p)===fgFStat||(fgFStat==='up'&&(fgYoY(p)??0)>=.25))&&(!q||p.n.toLowerCase().includes(q)||(p.cs||'').toLowerCase().includes(q)));
  const f=FG_FSORT[fgFSort][1];L.sort((a,b)=>f(b)-f(a));
@@ -2344,12 +2345,88 @@ async function rFormG(body){body.innerHTML='<p class="note">Loading the auction 
   <td>${a?a.m:'—'}<small>${p.m90?p.m90+' in 90 d':''}</small></td><td>${dd!=null?(dd===0?'Today':dd+' d ago'):'—'}<small>${a?esc(a.comps.join(', ')):p.last?'older':'no data'}</small></td>
   <td>${a&&a.b?`${a.r} <small>SR ${fgN(fgSR(a.r,a.b),0)}</small>`:'—'}</td><td>${a&&a.bb?`${a.w} <small>econ ${fgN(fgEc(a.rc,a.bb),1)}</small>`:'—'}</td>
   <td>${fm.mom!=null?`<b class="${fm.mom>=1.1?'up':fm.mom<=.9?'down':''}">${fm.mom>=1?'▲':'▼'} ${Math.round(Math.abs(fm.mom-1)*100)}%</b>`:'—'}</td><td>${y!=null?`<b class="${y>=.1?'up':y<=-.1?'down':''}">${y>=0?'+':''}${Math.round(y*100)}%</b>`:'—'}</td><td>${p.score??'—'}</td></tr>`};
- body.innerHTML='<div class="fg-wrap">'+fgHead('Auction form guide','Recent form of every player on the IPL 2027 auction list: who is hot, who is cooling, who is rising year on year and who has not played lately. Tap a row for the full scouting card.')+
+ body.innerHTML='<div class="fg-wrap">'+fgHead('Auction form guide','Recent form of every player on the IPL 2027 auction list: who is hot, who is cooling, who is rising year on year and who has not played lately. Tap a row for the full scouting card.')+fgViews()+
   `<div class="fg-tiles">${[['hot','🔥 Hot form',cnt('hot'),'last 5 matches 25%+ above their 12-month level'],['up','Rising',up,'form points per match up 25%+ on the year before'],['cold','Cooling off',cnt('cold'),'last 5 matches 25%+ below their level'],['idle','Not played lately',cnt('idle'),'no match in the last 120 days'],['none','No recent data',cnt('none'),'no T20 on Cricsheet in 12 months']].map(t=>`<button class="fg-tile ${t[0]}" data-fgst="${fgFStat===t[0]?'':t[0]}" aria-pressed="${fgFStat===t[0]}"><b>${t[2]}</b><span>${t[1]}</span><small>${t[3]}</small></button>`).join('')}</div>
   <div class="fg-panel">${fgFilters()}<div class="fg-row"><label class="fg-sel">Sort by <select data-fgfsort>${Object.keys(FG_FSORT).map(k=>`<option value="${k}"${k===fgFSort?' selected':''}>${FG_FSORT[k][0]}</option>`).join('')}</select></label>
   <input class="fg-q" type="search" placeholder="Find a player" value="${esc(fgQ)}" data-fgq aria-label="Find a player"><span class="fg-note">${L.length} of ${FG.P.length} players${fgFStat?' · filter: '+esc(fgFStat):''}</span></div></div>
   <div class="tw fg-tw"><table class="fg-t fg-form"><tr><th>#</th><th>Player</th><th>Form</th><th>Last 10 (form pts)</th><th>Matches 12 m</th><th>Last played</th><th>Batting</th><th>Bowling</th><th>Momentum</th><th>vs last year</th><th>Scout</th></tr>${L.map(tr).join('')}</table></div>
   <p class="fg-note">Momentum compares form points per match in the last 5 matches with the player's 12-month average (needs 4+ matches). "vs last year" compares form points per match with the previous 12 months.</p></div>`}
+/* ---------- section 3: sortable stats table (SMAT 2026/27 for Indian players, home domestic T20 for overseas) ---------- */
+let fgView='form',SS=null,ssV='bat',ssPh=-1,ssVs='',ssHand='',ssRole='',ssOrig='',ssCty='',ssCap='',ssTag='',ssMin=30,ssSort='r',ssDir=-1,ssQ='',ssT=0;
+const fgViews=()=>`<div class="fg-row ss-views">${[['form','Form board'],['st','Stats table · SMAT 2026 & domestic']].map(x=>`<button class="fg-chip" data-fgview="${x[0]}" aria-pressed="${fgView===x[0]}">${x[1]}</button>`).join('')}</div>`;
+const SS_PACE=[0,1],SS_SPIN=[2,3,4,5];
+function ssBat(o,ph,vs){const a=[0,0,0,0,0,0];(o.B||[]).forEach(x=>{if(ph>=0&&x[0]!==ph)return;if(vs==='pace'&&!SS_PACE.includes(x[1]))return;if(vs==='spin'&&!SS_SPIN.includes(x[1]))return;if(/^\d$/.test(vs)&&x[1]!==+vs)return;for(let i=0;i<6;i++)a[i]+=x[2+i]});return{r:a[0],b:a[1],o:a[2],f4:a[3],s6:a[4],dot:a[5]}}
+function ssBowl(o,ph,h){const a=[0,0,0,0,0,0,0,0];(o.W||[]).forEach(x=>{if(ph>=0&&x[0]!==ph)return;if(h==='L'&&x[1]!==0)return;if(h==='R'&&x[1]!==1)return;for(let i=0;i<8;i++)a[i]+=x[2+i]});return{b:a[0],r:a[1],w:a[2],dot:a[3],f4:a[4],s6:a[5],wd:a[6],nb:a[7]}}
+/* playing profiles from the unfiltered season numbers */
+const SS_TAGS=[
+ ['PP blaster','bat',o=>{const x=ssBat(o,0,'');return x.b>=30&&x.r/x.b>=1.6}],
+ ['PP hitter','bat',o=>{const x=ssBat(o,0,'');return x.b>=30&&x.r/x.b>=1.35&&x.r/x.b<1.6}],
+ ['Middle-overs enforcer','bat',o=>{const x=ssBat(o,1,'');return x.b>=40&&x.r/x.b>=1.45}],
+ ['Anchor','bat',o=>{const x=ssBat(o,-1,'');return x.b>=80&&x.o&&x.r/x.o>=35&&x.r/x.b<1.4}],
+ ['Finisher','bat',o=>{const x=ssBat(o,2,'');return x.b>=20&&x.r/x.b>=1.7}],
+ ['Six hitter','bat',o=>{const x=ssBat(o,-1,'');return x.b>=60&&x.s6&&x.b/x.s6<=9}],
+ ['Spin hitter','bat',o=>{const x=ssBat(o,-1,'spin');return x.b>=40&&x.r/x.b>=1.45}],
+ ['Pace hitter','bat',o=>{const x=ssBat(o,-1,'pace');return x.b>=40&&x.r/x.b>=1.55}],
+ ['New-ball bowler','bowl',o=>{const x=ssBowl(o,0,'');return x.b>=36&&x.r/x.b*6<=7.5}],
+ ['Middle-overs controller','bowl',o=>{const x=ssBowl(o,1,'');return x.b>=48&&x.r/x.b*6<=7}],
+ ['Death specialist','bowl',o=>{const x=ssBowl(o,2,'');return x.b>=30&&x.r/x.b*6<=9}],
+ ['Strike bowler','bowl',o=>{const x=ssBowl(o,-1,'');return x.b>=60&&x.w&&x.b/x.w<=15}],
+ ['Dot-ball bowler','bowl',o=>{const x=ssBowl(o,-1,'');return x.b>=60&&x.dot/x.b>=.45}]];
+const ssTagsOf=o=>o._tags||(o._tags=SS_TAGS.filter(t=>t[2](o)).map(t=>t[0]));
+function ssRoleOk(p){if(!ssRole)return true;const[r,t]=ssRole.split('-');if(r!==p.role)return false;return !t||(t==='spin'?p.bt==='Spin':p.bt==='Pace')}
+/* columns: key, label, value(row), format, group (bat/bowl/all), lower-is-better, needs unfiltered data */
+const ssPct=(a,b)=>b?a/b*100:null,ssDiv=(a,b)=>b?a/b:null;
+const SS_COLS=[
+ ['m','Mat',x=>x.m,0,'*'],['i','Inn',x=>x.full?x.bt.i:null,0,'bat',0,1],['no','NO',x=>x.full?x.bt.no:null,0,'bat',0,1],
+ ['r','Runs',x=>x.ba.r,0,'ba'],['b','Balls',x=>x.ba.b,0,'bat'],['sr','SR',x=>ssPct(x.ba.r,x.ba.b),1,'ba'],['avg','Avg',x=>x.ba.o?x.ba.r/x.ba.o:null,1,'ba'],
+ ['hs','HS',x=>x.full&&x.bt.hs?x.bt.hs[0]+(x.bt.hs[1]?.1:0):null,'hs','bat',0,1],['f4','4s',x=>x.ba.f4,0,'bat'],['s6','6s',x=>x.ba.s6,0,'bat'],
+ ['bpb','Balls / bdry',x=>x.ba.f4+x.ba.s6?x.ba.b/(x.ba.f4+x.ba.s6):null,1,'bat',1],['bdp','Bdry %',x=>ssPct(x.ba.f4+x.ba.s6,x.ba.b),1,'bat'],['dotp','Dot %',x=>ssPct(x.ba.dot,x.ba.b),1,'bat',1],
+ ['c30','30s',x=>x.full?x.bt.c30:null,0,'bat',0,1],['c50','50s',x=>x.full?x.bt.c50:null,0,'bat',0,1],['c100','100s',x=>x.full?x.bt.c100:null,0,'bat',0,1],
+ ['wi','Inn',x=>x.full?x.bw.i:null,0,'bowl',0,1],['ov','Overs',x=>x.bo.b/6,'ov','bowl'],['w','Wkts',x=>x.bo.w,0,'bo'],['eco','Econ',x=>x.bo.b?x.bo.r/x.bo.b*6:null,2,'bo',1],
+ ['bavg','Bowl avg',x=>x.bo.w?x.bo.r/x.bo.w:null,1,'bo',1],['bsr','Bowl SR',x=>x.bo.w?x.bo.b/x.bo.w:null,1,'bo',1],['bdotp','Dot %',x=>ssPct(x.bo.dot,x.bo.b),1,'bo'],
+ ['bpbc','Balls / bdry conceded',x=>x.bo.f4+x.bo.s6?x.bo.b/(x.bo.f4+x.bo.s6):null,1,'bowl'],['b4','4s conc',x=>x.bo.f4,0,'bowl',1],['b6','6s conc',x=>x.bo.s6,0,'bowl',1],['ext','Wd + nb',x=>x.bo.wd+x.bo.nb,0,'bowl',1],
+ ['md','Maidens',x=>x.full?x.bw.md:null,0,'bowl',0,1],['w3','3w',x=>x.full?x.bw.w3:null,0,'bowl',0,1],['w4','4w',x=>x.full?x.bw.w4:null,0,'bowl',0,1],['w5','5w',x=>x.full?x.bw.w5:null,0,'bowl',0,1],
+ ['best','Best',x=>x.full&&x.bw.best?x.bw.best[0]-x.bw.best[1]/1000:null,'best','bowl',0,1],
+ ['ct','Ct / st',x=>x.f[0]+x.f[1],0,'*'],['score','Scout',x=>x.p.score,0,'*'],['pr','Reserve',x=>x.p.pr,'pr','*',1]];
+function ssCols(){const g=ssV;return SS_COLS.filter(c=>c[4]==='*'||(g==='bat'?c[4]==='bat'||c[4]==='ba':g==='bowl'?c[4]==='bowl'||c[4]==='bo':c[4]==='ba'||c[4]==='bo'))}
+function ssFmt(c,v,x){if(v==null)return '<span class="fg-mute">—</span>';if(c[3]==='hs')return x.bt.hs[0]+(x.bt.hs[1]?'*':'');if(c[3]==='best')return x.bw.best[0]+'/'+x.bw.best[1];if(c[3]==='ov')return fgOv(x.bo.b);if(c[3]==='pr')return fgPr(v);return c[3]?fgN(v,c[3]):fgI(v)}
+async function rSST(body){if(!SS){try{SS=(await ldPSF('ss')).ss}catch(e){body.innerHTML='<div class="fg-wrap">'+fgViews()+'<p class="note">The stats table could not be loaded.</p></div>';return}}
+ const full=ssPh<0&&!ssVs&&!ssHand,q=ssQ.trim().toLowerCase(),cols=ssCols();
+ let R=FG.P.filter(p=>SS.P[p.sr]).map(p=>{const o=SS.P[p.sr];return{p,o,m:o.m,f:o.f,full,bt:o.bat||{},bw:o.bowl||{},ba:ssBat(o,ssPh,ssVs),bo:ssBowl(o,ssPh,ssHand),tags:ssTagsOf(o)}});
+ const base=R.length;
+ R=R.filter(x=>{const p=x.p;if(ssOrig==='in'&&p.c!=='India')return false;if(ssOrig==='os'&&p.c==='India')return false;if(ssCty&&p.c!==ssCty)return false;if(ssCap&&p.cu!==ssCap)return false;if(!ssRoleOk(p))return false;
+  if(ssTag&&!x.tags.includes(ssTag))return false;if(q&&!p.n.toLowerCase().includes(q))return false;
+  if(ssV==='bat'&&x.ba.b<Math.max(1,ssMin))return false;if(ssV==='bowl'&&x.bo.b<Math.max(1,ssMin))return false;if(ssV==='all'&&(x.ba.b<Math.max(1,ssMin)||x.bo.b<Math.max(1,ssMin)))return false;return true});
+ let sc=cols.find(c=>c[0]===ssSort);if(!sc){sc=cols.find(c=>c[0]===(ssV==='bowl'?'w':'r'));ssSort=sc[0];ssDir=-1}
+ R.sort((a,b)=>{const u=sc[2](a),v=sc[2](b);if(u==null&&v==null)return 0;if(u==null)return 1;if(v==null)return -1;return(u-v)*ssDir});
+ const ctys=[...new Set(FG.P.filter(p=>SS.P[p.sr]).map(p=>p.c))].sort(),T=SS.types,sea=SS.seasons||{};
+ const sel=(attr,cur,opts,lab)=>`<label class="fg-sel">${lab} <select data-${attr}>${opts.map(o=>`<option value="${o[0]}"${String(o[0])===String(cur)?' selected':''}>${esc(o[1])}</option>`).join('')}</select></label>`;
+ const vsOpts=[['','All bowling'],['pace','Pace'],['spin','Spin'],...T.slice(0,6).map((t,i)=>[String(i),t])];
+ const th=c=>`<th data-sss="${c[0]}" class="${c[0]===ssSort?'on':''}${c[6]&&!full?' na':''}" title="${c[6]&&!full?'Only for the whole season (clear the phase / bowling type / hand filters)':'Sort by '+esc(c[1])}">${c[1]}${c[0]===ssSort?(ssDir<0?' ▼':' ▲'):''}</th>`;
+ const tr=(x,i)=>`<tr data-fgp="${x.p.sr}"><td class="fg-mute">${i+1}</td><td class="ss-p"><b>${esc(x.p.n)}</b><small>${fgRN[x.p.role]||''}${x.p.bt&&x.p.role!=='bat'&&x.p.role!=='wk'?' ('+x.p.bt.toLowerCase()+')':''} · ${fgCC(x.p.c)}${x.p.st?' · '+esc(x.p.st):''} · ${x.p.cu==='C'?'Capped':x.p.cu==='U'?'Uncapped':'Assoc.'}</small>${x.tags.length?`<span class="ss-tags">${x.tags.map(t=>`<i>${esc(t)}</i>`).join('')}</span>`:''}</td><td class="ss-src">${esc(x.o.src)}</td>${cols.map(c=>{const v=c[2](x);return `<td class="${c[0]===ssSort?'on':''}">${ssFmt(c,v,x)}</td>`}).join('')}</tr>`;
+ const phs=[[-1,'Whole innings'],[0,'Powerplay (1–6)'],[1,'Middle (7–15)'],[2,'Death (16–20)']];
+ body.innerHTML='<div class="fg-wrap">'+fgHead('Auction form guide',`Every listed player's latest domestic T20 numbers in one sortable table. Indian players: SMAT ${esc(sea.SMAT||'')}, every match so far. Overseas players: their home domestic T20 competitions in the last 12 months (BBL, Blast, Hundred, CSA T20, SA20, Super Smash, CPL, SL Major Clubs, LPL, MLC). Tap a row for the full scouting card.`)+fgViews()+
+  `<div class="fg-panel">
+  <div class="fg-row"><span class="fg-lb">Show</span>${[['bat','Batting'],['bowl','Bowling'],['all','All-round']].map(x=>fgChip('ssv',x[0],ssV,x[1])).join('')}</div>
+  <div class="fg-row"><span class="fg-lb">Phase</span>${phs.map(x=>`<button class="fg-chip" data-ssph="${x[0]}" aria-pressed="${ssPh===x[0]}">${x[1]}</button>`).join('')}</div>
+  <div class="fg-row"><span class="fg-lb">Role</span>${[['','All'],['bat','Batters'],['wk','Keepers'],['ar-pace','All-rounders (pace)'],['ar-spin','All-rounders (spin)'],['bowl-pace','Fast bowlers'],['bowl-spin','Spinners']].map(x=>fgChip('ssr',x[0],ssRole,x[1])).join('')}</div>
+  <div class="fg-row"><span class="fg-lb">Pool</span>${[['','Everyone'],['in','Indian'],['os','Overseas']].map(x=>fgChip('sso',x[0],ssOrig,x[1])).join('')}${[['','Capped + uncapped'],['C','Capped'],['U','Uncapped']].map(x=>fgChip('ssc',x[0],ssCap,x[1])).join('')}
+   ${sel('sscty',ssCty,[['','All countries'],...ctys.map(c=>[c,c])],'Country')}</div>
+  <div class="fg-row">${ssV!=='bowl'?sel('ssvs',ssVs,vsOpts,'Batting vs'):''}${ssV!=='bat'?sel('sshand',ssHand,[['','All batters'],['L','Left-handers'],['R','Right-handers']],'Bowling vs'):''}
+   ${sel('sstag',ssTag,[['','Any profile'],...SS_TAGS.filter(t=>ssV==='all'||t[1]===ssV).map(t=>[t[0],t[0]])],'Profile')}${sel('ssmin',ssMin,[[0,'Any'],[30,'30+'],[60,'60+'],[120,'120+']],'Min balls')}
+   <input class="fg-q" type="search" placeholder="Find a player" value="${esc(ssQ)}" data-ssq aria-label="Find a player"></div>
+  <p class="fg-note">${R.length} of ${base} players with data (${FG.P.length-base} listed players have no SMAT ${esc(sea.SMAT||'')} or recent domestic matches on Cricsheet). Click a column to sort; click again to reverse.${full?'':' Innings-level columns (innings, 30s/50s/100s, HS, 3/4/5-wicket hauls, best, maidens) only apply to the whole season, so they are blank while a phase, bowling-type or hand filter is on.'}</p></div>
+  <div class="tw ss-tw"><table class="fg-t ss-t"><thead><tr><th>#</th><th>Player</th><th>Data</th>${cols.map(th).join('')}</tr></thead><tbody>${R.map(tr).join('')||`<tr><td colspan="${cols.length+3}" class="fg-mute">No player fits these filters.</td></tr>`}</tbody></table></div>
+  <details class="fg-how"><summary>How the numbers and profiles work</summary><p>Phases: powerplay = overs 1–6, middle = 7–15, death = 16–20. Bowling types come from each bowler's recorded style (${esc(T[6])} = bowlers with no style on record; they count in "All bowling" only). Balls per boundary = balls faced (or bowled) per four or six; dot % = share of balls with no run off the bat (batting) or nothing conceded (bowling). Bowling runs exclude byes and leg-byes; wickets exclude run-outs.</p>
+  <p>Profiles (whole season): PP blaster SR 160+ in the powerplay (30+ balls), PP hitter SR 135–160 there, Middle-overs enforcer SR 145+ in overs 7–15 (40+ balls), Anchor average 35+ under SR 140 (80+ balls), Finisher SR 170+ at the death (20+ balls), Six hitter a six every 9 balls or fewer (60+ balls), Spin hitter SR 145+ vs spin, Pace hitter SR 155+ vs pace (40+ balls each); New-ball bowler economy 7.5 or less in the powerplay (6+ overs), Middle-overs controller economy 7 or less in overs 7–15 (8+ overs), Death specialist economy 9 or less at the death (5+ overs), Strike bowler a wicket every 15 balls or fewer, Dot-ball bowler 45%+ dots (10+ overs).</p></details></div>`}
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest||!t.closest('#more'))return;const b=t.closest('[data-fgview],[data-ssv],[data-ssph],[data-ssr],[data-sso],[data-ssc],[data-sss]');if(!b)return;const d=b.dataset,body=$('#more .body');
+ if('fgview' in d)fgView=d.fgview;else if('ssv' in d){ssV=d.ssv;if(ssTag&&!SS_TAGS.some(x=>x[0]===ssTag&&(ssV==='all'||x[1]===ssV)))ssTag=''}else if('ssph' in d)ssPh=+d.ssph;else if('ssr' in d)ssRole=d.ssr;else if('sso' in d)ssOrig=d.sso;else if('ssc' in d)ssCap=d.ssc;
+ else if('sss' in d){const c=SS_COLS.find(x=>x[0]===d.sss);if(ssSort===d.sss)ssDir=-ssDir;else{ssSort=d.sss;ssDir=c&&c[5]?1:-1}}
+ rFormG(body)});
+document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closest('#more')||!t.matches)return;
+ if(t.matches('[data-ssvs]'))ssVs=t.value;else if(t.matches('[data-sshand]'))ssHand=t.value;else if(t.matches('[data-sscty]'))ssCty=t.value;else if(t.matches('[data-sstag]'))ssTag=t.value;else if(t.matches('[data-ssmin]'))ssMin=+t.value;else return;rFormG($('#more .body'))});
+document.addEventListener('input',e=>{const t=e.target;if(!t.matches||!t.matches('[data-ssq]'))return;ssQ=t.value;clearTimeout(ssT);const pos=t.selectionStart;
+ ssT=setTimeout(()=>{rFormG($('#more .body')).then(()=>{const i=$('[data-ssq]');if(i){i.focus();i.setSelectionRange(pos,pos)}})},250)});
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest||!t.closest('#more'))return;const b=t.closest('[data-fgg],[data-fgr],[data-fgo],[data-fgc],[data-fgn],[data-fgp],[data-fgback],[data-fgst]');if(!b)return;const d=b.dataset,body=$('#more .body');
  if('fgg' in d)fgComp=d.fgg;else if('fgr' in d)fgRole=d.fgr;else if('fgo' in d)fgOrig=d.fgo;else if('fgc' in d)fgCap=d.fgc;else if('fgn' in d)fgNeed=d.fgn;else if('fgst' in d)fgFStat=d.fgst;
  else if('fgback' in d){fgSel=null;if(fgOrig2){mk=fgOrig2;fgOrig2='';rMore();return}}else if('fgp' in d){fgSel=+d.fgp;if(mk==='form'){fgOrig2='form';mk='scout';rMore();window.scrollTo({top:0});return}}
@@ -2387,6 +2464,12 @@ document.addEventListener('input',e=>{const t=e.target;if(!t.matches||!t.matches
 .fg-radar{width:100%;max-width:380px;display:block;margin:0 auto}.fg-rg{fill:none;stroke:var(--line);stroke-width:1}.fg-rl{font:600 9.5px var(--fb);fill:var(--mute)}.fg-rp{stroke-width:2;fill-opacity:.25}.fg-rp.bat{fill:var(--brand);stroke:var(--brand)}.fg-rp.bowl{fill:var(--accent);stroke:var(--accent)}
 .fg-sim{font-size:13px;margin:4px 0}.fg-sim small{color:var(--mute)}
 .fg-lens{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:4px 12px 8px}.fg-lens ul{margin:4px 0;padding-left:18px;font-size:13.5px}.fg-lens li{margin:4px 0}
+.ss-views{margin:4px 0 10px}.ss-tw{max-height:72vh;overflow:auto;border:1px solid var(--line);border-radius:12px}
+.ss-t{border-collapse:separate;border-spacing:0;font-size:13px}.ss-t th{position:sticky;top:0;z-index:2;background:var(--card2);cursor:pointer;white-space:nowrap;user-select:none}
+.ss-t th.on,.ss-t td.on{background:color-mix(in srgb,var(--accent) 16%,var(--card))}.ss-t th.on{color:var(--ink)}.ss-t th.na{opacity:.55}
+.ss-t td{white-space:nowrap;text-align:right}.ss-t td.ss-p,.ss-t td.ss-src{text-align:left}.ss-t td.ss-p{position:sticky;left:0;z-index:1;background:var(--card);min-width:190px;white-space:normal}
+.ss-t th:nth-child(2){position:sticky;left:0;z-index:3}.ss-t td.ss-src{font-size:11.5px;color:var(--mute);max-width:150px;white-space:normal}.ss-t tr[data-fgp]{cursor:pointer}.ss-t tr[data-fgp]:hover td{background:var(--card2)}
+.ss-p small{display:block;color:var(--mute);font-size:11.5px}.ss-tags{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}.ss-tags i{font:600 10px/1 var(--fb);font-style:normal;padding:3px 6px;border-radius:999px;background:color-mix(in srgb,var(--brand) 18%,transparent);color:var(--ink)}
 .fg-bid{margin-top:12px}.fg-bid h4{margin-bottom:2px}.fg-dm{display:inline-block;font:600 11px/1 var(--fb);text-transform:uppercase;letter-spacing:.06em;padding:4px 8px;border-radius:999px;margin-right:6px;color:#fff;background:#1F9D6B}.fg-dm.md{background:#C98A00}.fg-dm.hi{background:var(--brand)}
 .fg-bt{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--tc);border-radius:12px;padding:8px 12px;margin:6px 0}.fg-bt b{font:400 20px/1 var(--fd);letter-spacing:.03em}.fg-bt small{display:block;color:var(--mute);font-size:12px}.fg-bt p{grid-column:1/-1;margin:2px 0 0;font-size:13px;color:var(--ink)}.fg-fit{font:600 11px/1 var(--fb);text-transform:uppercase;letter-spacing:.05em;color:#1A1405;background:var(--accent);padding:4px 8px;border-radius:999px}
 .fg-yoy .up,.fg-form b.up{color:#2E9E5B}.fg-yoy .down,.fg-form b.down{color:#C9772B}
