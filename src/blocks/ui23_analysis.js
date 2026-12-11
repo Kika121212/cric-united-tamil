@@ -1,6 +1,6 @@
 /* ---- ui23: Analysis tab: Scatter Lab, Match analysis, Era explorer, Team strength; one shared filter bar, PNG/CSV export, shareable links ---- */
-const AN={mod:'scatter',y0:0,y1:0,team:'',venue:'',ph:'all',x:'avg',y:'sr',minb:0,all:0,q:'',mid:0,lgs:[],em:'rpo',rh:0,plg:null};
-const AN_MODS=[['scatter','Scatter Lab','Any two stats, every player'],['match','Match analysis','Worm, Manhattan, phases, partnerships'],['era','Era explorer','How the game changed, season by season'],['elo','Team strength','Elo rating of every side over time']];
+const AN={mod:'scatter',y0:0,y1:0,team:'',venue:'',ph:'all',x:'avg',y:'sr',minb:0,all:0,q:'',mid:0,lgs:[],em:'rpo',rh:0,plg:null,cm:'bat',cp:[],ca:'',mm:'type',mc:'sr',mb:[],mw:[],vs:[]};
+const AN_MODS=[['scatter','Scatter Lab','Any two stats, every player'],['match','Match analysis','Worm, Manhattan, phases, partnerships'],['era','Era explorer','How the game changed, season by season'],['elo','Team strength','Elo rating of every side over time'],['compare','Compare studio','Radar and career arcs for 2–4 players'],['mu','Matchup heatmap','Batters v bowlers and bowling types'],['venue','Venue analyser','Par scores, toss, pace v spin by ground'],['h2h','Head-to-head','Every team against every team']];
 const AN_PAL=['#3B6FE0','#D64545','#2E9E6B','#8A5CD0','#E07A3B','#17A2B8'];
 const AN_PH=[['all','All overs'],['pp','Powerplay'],['mid','Middle overs'],['dt','Death overs']];
 const AN_CSV={},AN_PTS={},AN_EC=new Map();let anTok=0,anLgP=null,anRows=null,anRowsG='';
@@ -9,11 +9,12 @@ const anN=(v,d)=>v==null||!isFinite(v)?'–':(+v).toFixed(d||0);
 function anReadHash(){const h=location.hash,qi=h.indexOf('?'),p=h.replace(/^#\/?/,'').split('?')[0].split('/').filter(Boolean);if(p[0]==='women'||p[0]==='men')p.shift();if(p[0]!=='analysis')return false;
  AN.mod=AN_MODS.some(m=>m[0]===p[1])?p[1]:'scatter';const q=new URLSearchParams(qi<0?'':h.slice(qi+1)),n=k=>q.has(k)?(parseInt(q.get(k))||0):0;
  AN.y0=n('y0');AN.y1=n('y1');AN.team=q.has('team')?q.get('team'):'';AN.venue=q.has('venue')?q.get('venue'):'';AN.ph=AN_PH.some(x=>x[0]===q.get('ph'))?q.get('ph'):'all';
- if(q.get('x'))AN.x=q.get('x');if(q.get('y'))AN.y=q.get('y');AN.minb=n('min');AN.all=n('all');AN.mid=n('m');AN.lgs=q.get('lgs')?q.get('lgs').split(','):[];if(q.get('em'))AN.em=q.get('em');AN.rh=n('rh');if(q.get('lg'))AN.plg=q.get('lg');return true}
+ if(q.get('x'))AN.x=q.get('x');if(q.get('y'))AN.y=q.get('y');AN.minb=n('min');AN.all=n('all');AN.mid=n('m');AN.lgs=q.get('lgs')?q.get('lgs').split(','):[];if(q.get('em'))AN.em=q.get('em');AN.rh=n('rh');if(q.get('lg'))AN.plg=q.get('lg');const ns=k=>q.get(k)?q.get(k).split(',').map(Number).filter(x=>isFinite(x)):[];AN.cp=ns('cp');AN.mb=ns('mb');AN.mw=ns('mw');AN.vs=ns('vs');AN.cm=q.get('cm')==='bowl'?'bowl':'bat';AN.ca=q.get('ca')||'';AN.mm=q.get('mm')==='bowler'?'bowler':'type';AN.mc=q.get('mc')==='out'?'out':'sr';return true}
 anReadHash();
 function anQS(){const q=new URLSearchParams();q.set('lg',AN.plg||LG);if(AN.y0)q.set('y0',AN.y0);if(AN.y1)q.set('y1',AN.y1);const md=AN.mod;
- if(md!=='scatter'&&AN.team!=='')q.set('team',AN.team);if((md==='match'||md==='era')&&AN.venue!=='')q.set('venue',AN.venue);if((md==='match'||md==='era')&&AN.ph!=='all')q.set('ph',AN.ph);
+ const U=AN_USE[md]||{};if(U.team&&AN.team!=='')q.set('team',AN.team);if(U.venue&&AN.venue!=='')q.set('venue',AN.venue);if(U.ph&&AN.ph!=='all')q.set('ph',AN.ph);
  if(md==='scatter'){q.set('x',AN.x);q.set('y',AN.y);if(AN.minb)q.set('min',AN.minb);if(AN.all)q.set('all',1);if(AN.rh)q.set('rh',AN.rh)}
+ if(md==='compare'||md==='mu'){if(AN.all)q.set('all',1)}if(md==='compare'){q.set('cm',AN.cm);if(AN.cp.length)q.set('cp',AN.cp.join(','));if(AN.ca)q.set('ca',AN.ca)}if(md==='mu'){q.set('mm',AN.mm);q.set('mc',AN.mc);if(AN.mb.length)q.set('mb',AN.mb.join(','));if(AN.mw.length&&AN.mm==='bowler')q.set('mw',AN.mw.join(','))}if(md==='venue'&&AN.vs.length)q.set('vs',AN.vs.join(','));
  if(md==='match'&&AN.mid)q.set('m',AN.mid);if(md==='era'){q.set('em',AN.em);if(AN.lgs.length)q.set('lgs',AN.lgs.join(','))}
  return '/'+md+'?'+q.toString().replace(/%2C/g,',')}
 function anSync(){if(view!=='analysis')return;const h='#/'+(GEN==='w'?'women/':'men/')+'analysis'+anQS();if(location.hash!==h)history.replaceState(null,'',h)}
@@ -38,14 +39,14 @@ function anLegend(items,attr){return `<div class="an-leg">${items.map(i=>`<butto
 const anTip=document.createElement('div');anTip.id='an-tip';anTip.hidden=true;document.body.appendChild(anTip);
 function anNear(sv,e){const id=sv.dataset.id,P=AN_PTS[id];if(!P||!P.length)return null;const ct=sv.getScreenCTM();if(!ct)return null;const pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(ct.inverse());let best=null,bd=1e9;for(const p of P){const d=(p.x-q.x)**2+(p.y-q.y)**2;if(d<bd){bd=d;best=p}}const lim=(sv.viewBox.baseVal.width/sv.getBoundingClientRect().width)*26;return bd<=lim*lim?best:null}
 function anShow(sv,p,e){const hot=sv.querySelector('.an-hot');document.querySelectorAll('#analysis .an-hot').forEach(c=>c!==hot&&c.setAttribute('cx',-99));hot&&(hot.setAttribute('cx',p.x),hot.setAttribute('cy',p.y));sv.style.cursor=p.go?'pointer':'';
- anTip.innerHTML=p.tip+(p.go?'<em>'+(p.go[0]==='g'?'Tap to open the profile':'Tap to analyse this match')+'</em>':'');anTip.hidden=false;anTip._p=p;
+ anTip.innerHTML=p.tip+(p.go?'<em>'+(p.go[0]==='g'?'Tap to open the profile':p.go[0]==='v'?'Tap to add or remove from the comparison':'Tap to analyse this match')+'</em>':'');anTip.hidden=false;anTip._p=p;
  const r=anTip.getBoundingClientRect();let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-6)x=e.clientX-r.width-14;if(y+r.height>innerHeight-6)y=e.clientY-r.height-14;anTip.style.left=Math.max(4,x)+'px';anTip.style.top=Math.max(4,y)+'px'}
 function anHide(){if(anTip.hidden)return;anTip.hidden=true;anTip._p=null;document.querySelectorAll('#analysis .an-hot').forEach(c=>c.setAttribute('cx',-99))}
 document.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const sv=e.target.closest&&e.target.closest('#analysis .an-sv svg');if(!sv){anHide();return}const p=anNear(sv,e);if(!p){anHide();sv.style.cursor='';return}anShow(sv,p,e)});
 document.addEventListener('pointerdown',e=>{if(!(e.target.closest&&e.target.closest('#analysis .an-sv svg')))anHide()});
 addEventListener('scroll',anHide,{passive:true});
 document.addEventListener('click',e=>{const sv=e.target.closest&&e.target.closest('#analysis .an-sv svg');if(!sv)return;const p=anNear(sv,e);if(!p){anHide();return}if(anTip._p!==p||!p.go){anShow(sv,p,e);return}anHide();const [k,v]=p.go.split(':');
- if(k==='g')openProf(+v);else if(k==='m'){AN.mod='match';AN.mid=+v;AN.mseason='';rAnalysis();window.scrollTo(0,0)}});
+ if(k==='g')openProf(+v);else if(k==='m'){AN.mod='match';AN.mid=+v;AN.mseason='';rAnalysis();window.scrollTo(0,0)}else if(k==='v'){const i=AN.vs.indexOf(+v);if(i>=0)AN.vs.splice(i,1);else{AN.vs.push(+v);AN.vs=AN.vs.slice(-4)}if(AN.venue!==''&&+AN.venue===+v&&i>=0)AN.venue='';anRedraw()}});
 
 /* export: PNG (SVG painted on a canvas with resolved theme colours) and CSV */
 function anDl(name,blob){const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
@@ -67,11 +68,12 @@ async function anPNG(id){const card=document.querySelector(`#analysis .an-card[d
 function anYears(){const s=new Set();(PK&&PK.m||[]).forEach(m=>s.add(anYr(m)));if(AN.mod==='scatter'&&AN.all&&anRows)anRows.yrs.forEach(y=>s.add(y));return [...s].filter(Boolean).sort((a,b)=>a-b)}
 function anTeams(){const s=new Set();PK.m.forEach(m=>{const y=anYr(m);if(AN.y0&&y<AN.y0||AN.y1&&y>AN.y1)return;s.add(m.t1);s.add(m.t2)});if(AN.team!=='')s.add(+AN.team);return [...s].filter(t=>t>=0).sort((a,b)=>D.teams[a].localeCompare(D.teams[b]))}
 function anVenues(){const c=new Map();PK.m.forEach(m=>{if(m.v>=0)c.set(m.v,(c.get(m.v)||0)+1)});return [...c.entries()].sort((a,b)=>b[1]-a[1]).map(e=>e[0])}
-const AN_USE={scatter:{team:0,venue:0,ph:0},match:{team:1,venue:1,ph:1},era:{team:1,venue:1,ph:1},elo:{team:1,venue:0,ph:0}};
+const AN_USE={scatter:{team:0,venue:0,ph:0},match:{team:1,venue:1,ph:1},era:{team:1,venue:1,ph:1},elo:{team:1,venue:0,ph:0},compare:{team:0,venue:0,ph:0},mu:{team:1,venue:0,ph:0},venue:{team:1,venue:1,ph:1},h2h:{team:1,venue:1,ph:0}};
+const AN_FN=()=>({scatter:anScatter,match:anMatch,era:anEra,elo:anElo,compare:anCmp,mu:anMu,venue:anVen,h2h:anH2H});
 function anFB(){const u=AN_USE[AN.mod],ys=anYears(),why='Not used by this view';
  const sel=(k,lab,opts,cur,on)=>`<label class="${on?'':'off'}"${on?'':` title="${why}"`}>${lab}<select data-anf="${k}"${on?'':' disabled'}>${opts.map(o=>`<option value="${esc(o[0])}"${String(o[0])===String(cur)?' selected':''}>${esc(o[1])}</option>`).join('')}</select></label>`;
- const lgOpts=(AN.mod==='scatter'?[['*','All T20 (every competition)']]:[]).concat(D.comps.map(c=>[c.c,c.name||c.c]));
- return sel('lg','League',lgOpts,AN.mod==='scatter'&&AN.all?'*':LG,1)
+ const lgOpts=(AN_ALLOK[AN.mod]?[['*','All T20 (every competition)']]:[]).concat(D.comps.map(c=>[c.c,c.name||c.c]));
+ return sel('lg','League',lgOpts,AN_ALLOK[AN.mod]&&AN.all?'*':LG,1)
   +sel('y0','From',[[0,'Earliest']].concat(ys.map(y=>[y,y])),AN.y0,1)+sel('y1','To',[[0,'Latest']].concat(ys.slice().reverse().map(y=>[y,y])),AN.y1,1)
   +sel('team','Team',[['','All teams']].concat(anTeams().map(t=>[t,D.teams[t]])),AN.team,u.team)
   +sel('venue','Venue',[['','All venues']].concat(anVenues().map(v=>[v,PK.venues[v]])),AN.venue,u.venue)
@@ -80,26 +82,29 @@ function anFB(){const u=AN_USE[AN.mod],ys=anYears(),why='Not used by this view';
 async function rAnalysis(){const sec=$('#analysis'),body=sec&&sec.querySelector('.body');if(!body)return;const tk=++anTok;
  if(AN.plg){const p=AN.plg;AN.plg=null;if(p!==LG&&D.comps.some(c=>c.c===p)){LG=p;store.set('t20_lg_'+GEN,LG);anLgP=openLeague()}}
  {const lp=anLgP;if(lp){await lp;if(anLgP===lp)anLgP=null;if(tk!==anTok)return}}
- if(!PK)return;if(AN.mod==='scatter'&&AN.all&&!anRows)try{await anLoadRows()}catch(e){}
+ if(!PK)return;if(AN_ALLOK[AN.mod]&&AN.all&&!anRows)try{await anLoadRows()}catch(e){}
  for(const k in AN_PTS)delete AN_PTS[k];for(const k in AN_CSV)delete AN_CSV[k];
  const md=AN_MODS.find(m=>m[0]===AN.mod)||AN_MODS[0];
  body.innerHTML=`<div class="an-mods" role="tablist">${AN_MODS.map(m=>`<button type="button" role="tab" data-anm="${m[0]}" aria-selected="${m[0]===AN.mod}"><b>${m[1]}</b><small>${m[2]}</small></button>`).join('')}</div>
  <div class="an-fb">${anFB()}</div><div id="an-main"><p class="note">Loading ${esc(md[1])}…</p></div>`;
- const main=$('#an-main');try{await ({scatter:anScatter,match:anMatch,era:anEra,elo:anElo})[AN.mod](main,tk)}catch(e){if(tk===anTok)main.innerHTML='<p class="note">Could not load this view: '+esc(e.message)+'</p>'}
+ const main=$('#an-main');try{await AN_FN()[AN.mod](main,tk)}catch(e){if(tk===anTok)main.innerHTML='<p class="note">Could not load this view: '+esc(e.message)+'</p>'}
  if(tk===anTok)anSync()}
-async function anRedraw(){const main=$('#an-main');if(!main)return;const tk=++anTok,fq=document.activeElement&&document.activeElement.id==='an-q';for(const k in AN_PTS)delete AN_PTS[k];try{await ({scatter:anScatter,match:anMatch,era:anEra,elo:anElo})[AN.mod](main,tk)}catch(e){main.innerHTML='<p class="note">'+esc(e.message)+'</p>'}
- if(fq){const q=$('#an-q');if(q){q.focus();const n=q.value.length;try{q.setSelectionRange(n,n)}catch(_){}}}anSync()}
+async function anRedraw(){const main=$('#an-main');if(!main)return;const tk=++anTok,fq0=document.activeElement&&document.activeElement.id,fq=fq0&&/^an-/.test(fq0)?fq0:'';for(const k in AN_PTS)delete AN_PTS[k];try{await AN_FN()[AN.mod](main,tk)}catch(e){main.innerHTML='<p class="note">'+esc(e.message)+'</p>'}
+ if(fq){const q=document.getElementById(fq);if(q){q.focus();const n=q.value.length;try{q.setSelectionRange(n,n)}catch(_){}}}anSync()}
 document.addEventListener('click',async e=>{const t=e.target.closest('#analysis [data-anm],#analysis [data-ana],#analysis [data-anx],#analysis [data-anc]');if(!t)return;
  if(t.dataset.anm){if(AN.mod===t.dataset.anm)return;AN.mod=t.dataset.anm;rAnalysis();return}
  if(t.dataset.anx){t.dataset.anx==='png'?anPNG(t.dataset.id).catch(()=>{}):anCSV(t.dataset.id);return}
  if(t.dataset.ana==='link'){const u=location.href;try{await navigator.clipboard.writeText(u);t.textContent='Link copied'}catch(_){prompt('Copy this link',u)}setTimeout(()=>{t.textContent='Copy link'},1600);return}
- if(t.dataset.ana==='reset'){Object.assign(AN,{y0:0,y1:0,team:'',venue:'',ph:'all',x:'avg',y:'sr',minb:0,all:0,q:'',mid:0,lgs:[],em:'rpo',rh:0});rAnalysis();return}
+ if(t.dataset.ana==='reset'){Object.assign(AN,{y0:0,y1:0,team:'',venue:'',ph:'all',x:'avg',y:'sr',minb:0,all:0,q:'',mid:0,lgs:[],em:'rpo',rh:0,cm:'bat',cp:[],ca:'',mm:'type',mc:'sr',mb:[],mw:[],vs:[]});rAnalysis();return}
  const [k,v]=t.dataset.anc.split(':');
  if(k==='rh'){AN.rh^=1<<+v;anRedraw()}else if(k==='team'){AN.team=AN.team===v?'':v;rAnalysis()}else if(k==='lgs'){const L=AN.lgs.length?AN.lgs:[LG],i=L.indexOf(v);AN.lgs=i>=0?L.filter(x=>x!==v):L.concat(v).slice(-6);if(!AN.lgs.length)AN.lgs=[LG];anRedraw()}
+ else if(k==='cm'){AN.cm=v;AN.ca='';if(AN.cpAuto)AN.cp=[];anRedraw()}else if(k==='ca'||k==='mm'||k==='mc'){AN[k]=v;anRedraw()}
+ else if(k==='cp'||k==='mb'||k==='mw'||k==='vs'){if(k==='cp')AN.cpAuto=0;const L=AN[k];if(!L.includes(+v))L.push(+v);if(k==='cp'||k==='vs')AN[k]=L.slice(-4);anRedraw()}
+ else if(k==='cpx'||k==='mbx'||k==='mwx'||k==='vsx'){const kk=k.slice(0,2);if(kk==='cp')AN.cpAuto=0;AN[kk]=AN[kk].filter(x=>x!==+v);anRedraw()}
  else if(k==='em'){AN.em=v;anRedraw()}else if(k==='pre'){const [x,y]=v.split(',');AN.x=x;AN.y=y;anRedraw()}else if(k==='m'){AN.mid=+v;anRedraw()}});
 document.addEventListener('change',async e=>{const t=e.target;if(!t.closest||!t.closest('#analysis'))return;
  if(t.dataset.anf){const k=t.dataset.anf,v=t.value;
-  if(k==='lg'){if(v==='*'){AN.all=1}else{AN.all=0;if(v!==LG){if(AN.lgs.length)AN.lgs=[v].concat(AN.lgs.filter(x=>x!==v)).slice(0,6);LG=v;store.set('t20_lg_'+GEN,LG);AN.team='';AN.venue='';AN.mid=0;AN.y0=0;AN.y1=0;await openLeague()}}}
+  if(k==='lg'){if(v==='*'){AN.all=1}else{AN.all=0;if(v!==LG){if(AN.lgs.length)AN.lgs=[v].concat(AN.lgs.filter(x=>x!==v)).slice(0,6);LG=v;store.set('t20_lg_'+GEN,LG);AN.team='';AN.venue='';AN.mid=0;AN.vs=[];AN.y0=0;AN.y1=0;await openLeague()}}}
   else if(k==='y0'||k==='y1'){AN[k]=+v;if(AN.y0&&AN.y1&&AN.y0>AN.y1){if(k==='y0')AN.y1=AN.y0;else AN.y0=AN.y1}AN.mid=0}
   else{AN[k]=v;if(k!=='ph')AN.mid=0}
   rAnalysis();return}
@@ -310,3 +315,4 @@ async function anElo(main,tk){const E=PK.elo;if(!E||!E.series){main.innerHTML='<
 .an-et td i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:middle}.an-et small{color:var(--mute)}.an-et tr.on{background:color-mix(in srgb,var(--accent) 14%,transparent)}
 .pos{color:#2E9E6B}.neg{color:#D64545}
 `;document.head.appendChild(s)})();
+

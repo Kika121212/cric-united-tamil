@@ -617,7 +617,7 @@ ol.mom li button{border-left:5px solid var(--accent);border-radius:12px;box-shad
 .fc .av{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 17px var(--fd),sans-serif;color:#fff;letter-spacing:.04em}.fc b{display:block;font-size:15px}.fc small{display:block;color:var(--mute);font-size:12px}.fc .ms2{display:flex;gap:10px;margin-top:4px;font:700 14px var(--fd),sans-serif}.fc .ms2 span{color:var(--mute);font-weight:500;font-size:11px;margin-left:2px}
 `;document.head.appendChild(s)})();
 /* ---------- generic leaderboard enhancer ---------- */
-const MENUS={stories:['🎞️','Stories','The moments that made matches memorable'],teams:['🛡️','Teams','Ratings, rivalries and how sides really play'],players:['🏏','Players','Search, rank and scout every player'],venues:['🏟️','Venues','How every ground plays, with more venue tools to come'],analysis:['📈','Analysis','Scatter Lab, match graphs, eras and team strength'],more:['✨','More','Compare leagues, the auction and the simulator']};
+const MENUS={stories:['🎞️','Stories','The moments that made matches memorable'],teams:['🛡️','Teams','Ratings, rivalries and how sides really play'],players:['🏏','Players','Search, rank and scout every player'],venues:['🏟️','Venues','How every ground plays, with more venue tools to come'],analysis:['📈','Analysis','Charts for players, matches, eras, grounds and teams'],more:['✨','More','Compare leagues, the auction and the simulator']};
 function heroFor(v){const m=PK&&PK.m||[],dec=m.filter(x=>!x.dl&&(x.r==='runs'||x.r==='wickets')&&x.w>=0),n=m.length;
  if(v==='stories')return [['Matches',n],['Won from <10%',(PK.cb||[]).filter(r=>r[2]<100).length],['Avg thrill',m.length?Math.round(m.reduce((s,x)=>s+(x.th||0),0)/n):'–'],['Lead changes',m.length?(m.reduce((s,x)=>s+(x.lc||0),0)/n).toFixed(1):'–','per match']];
  if(v==='teams'){const ts=new Set();m.forEach(x=>{ts.add(x.t1);ts.add(x.t2)});return [['Teams',ts.size],['Matches',n],['Chasers won',dec.length?Math.round(dec.filter(x=>x.w===x.t2).length/dec.length*100)+'%':'–'],['Toss winner won',dec.length&&dec.some(x=>x.tw>=0)?Math.round(dec.filter(x=>x.tw>=0&&x.w===x.tw).length/dec.filter(x=>x.tw>=0).length*100)+'%':'–']]}
@@ -2319,8 +2319,8 @@ document.addEventListener('input',e=>{const t=e.target;if(!t.matches||!t.matches
 .fg-tw table{min-width:980px}
 .fg-wrap table.lb th{background:var(--card2);color:var(--mute)}.fg-wrap table.lb tr td{box-shadow:none!important}.fg-wrap table.lb tr:nth-child(2n) td{background:color-mix(in srgb,var(--card2) 45%,var(--card))}`;document.head.appendChild(s)})();
 /* ---- ui23: Analysis tab: Scatter Lab, Match analysis, Era explorer, Team strength; one shared filter bar, PNG/CSV export, shareable links ---- */
-const AN={mod:'scatter',y0:0,y1:0,team:'',venue:'',ph:'all',x:'avg',y:'sr',minb:0,all:0,q:'',mid:0,lgs:[],em:'rpo',rh:0,plg:null};
-const AN_MODS=[['scatter','Scatter Lab','Any two stats, every player'],['match','Match analysis','Worm, Manhattan, phases, partnerships'],['era','Era explorer','How the game changed, season by season'],['elo','Team strength','Elo rating of every side over time']];
+const AN={mod:'scatter',y0:0,y1:0,team:'',venue:'',ph:'all',x:'avg',y:'sr',minb:0,all:0,q:'',mid:0,lgs:[],em:'rpo',rh:0,plg:null,cm:'bat',cp:[],ca:'',mm:'type',mc:'sr',mb:[],mw:[],vs:[]};
+const AN_MODS=[['scatter','Scatter Lab','Any two stats, every player'],['match','Match analysis','Worm, Manhattan, phases, partnerships'],['era','Era explorer','How the game changed, season by season'],['elo','Team strength','Elo rating of every side over time'],['compare','Compare studio','Radar and career arcs for 2–4 players'],['mu','Matchup heatmap','Batters v bowlers and bowling types'],['venue','Venue analyser','Par scores, toss, pace v spin by ground'],['h2h','Head-to-head','Every team against every team']];
 const AN_PAL=['#3B6FE0','#D64545','#2E9E6B','#8A5CD0','#E07A3B','#17A2B8'];
 const AN_PH=[['all','All overs'],['pp','Powerplay'],['mid','Middle overs'],['dt','Death overs']];
 const AN_CSV={},AN_PTS={},AN_EC=new Map();let anTok=0,anLgP=null,anRows=null,anRowsG='';
@@ -2329,11 +2329,12 @@ const anN=(v,d)=>v==null||!isFinite(v)?'–':(+v).toFixed(d||0);
 function anReadHash(){const h=location.hash,qi=h.indexOf('?'),p=h.replace(/^#\/?/,'').split('?')[0].split('/').filter(Boolean);if(p[0]==='women'||p[0]==='men')p.shift();if(p[0]!=='analysis')return false;
  AN.mod=AN_MODS.some(m=>m[0]===p[1])?p[1]:'scatter';const q=new URLSearchParams(qi<0?'':h.slice(qi+1)),n=k=>q.has(k)?(parseInt(q.get(k))||0):0;
  AN.y0=n('y0');AN.y1=n('y1');AN.team=q.has('team')?q.get('team'):'';AN.venue=q.has('venue')?q.get('venue'):'';AN.ph=AN_PH.some(x=>x[0]===q.get('ph'))?q.get('ph'):'all';
- if(q.get('x'))AN.x=q.get('x');if(q.get('y'))AN.y=q.get('y');AN.minb=n('min');AN.all=n('all');AN.mid=n('m');AN.lgs=q.get('lgs')?q.get('lgs').split(','):[];if(q.get('em'))AN.em=q.get('em');AN.rh=n('rh');if(q.get('lg'))AN.plg=q.get('lg');return true}
+ if(q.get('x'))AN.x=q.get('x');if(q.get('y'))AN.y=q.get('y');AN.minb=n('min');AN.all=n('all');AN.mid=n('m');AN.lgs=q.get('lgs')?q.get('lgs').split(','):[];if(q.get('em'))AN.em=q.get('em');AN.rh=n('rh');if(q.get('lg'))AN.plg=q.get('lg');const ns=k=>q.get(k)?q.get(k).split(',').map(Number).filter(x=>isFinite(x)):[];AN.cp=ns('cp');AN.mb=ns('mb');AN.mw=ns('mw');AN.vs=ns('vs');AN.cm=q.get('cm')==='bowl'?'bowl':'bat';AN.ca=q.get('ca')||'';AN.mm=q.get('mm')==='bowler'?'bowler':'type';AN.mc=q.get('mc')==='out'?'out':'sr';return true}
 anReadHash();
 function anQS(){const q=new URLSearchParams();q.set('lg',AN.plg||LG);if(AN.y0)q.set('y0',AN.y0);if(AN.y1)q.set('y1',AN.y1);const md=AN.mod;
- if(md!=='scatter'&&AN.team!=='')q.set('team',AN.team);if((md==='match'||md==='era')&&AN.venue!=='')q.set('venue',AN.venue);if((md==='match'||md==='era')&&AN.ph!=='all')q.set('ph',AN.ph);
+ const U=AN_USE[md]||{};if(U.team&&AN.team!=='')q.set('team',AN.team);if(U.venue&&AN.venue!=='')q.set('venue',AN.venue);if(U.ph&&AN.ph!=='all')q.set('ph',AN.ph);
  if(md==='scatter'){q.set('x',AN.x);q.set('y',AN.y);if(AN.minb)q.set('min',AN.minb);if(AN.all)q.set('all',1);if(AN.rh)q.set('rh',AN.rh)}
+ if(md==='compare'||md==='mu'){if(AN.all)q.set('all',1)}if(md==='compare'){q.set('cm',AN.cm);if(AN.cp.length)q.set('cp',AN.cp.join(','));if(AN.ca)q.set('ca',AN.ca)}if(md==='mu'){q.set('mm',AN.mm);q.set('mc',AN.mc);if(AN.mb.length)q.set('mb',AN.mb.join(','));if(AN.mw.length&&AN.mm==='bowler')q.set('mw',AN.mw.join(','))}if(md==='venue'&&AN.vs.length)q.set('vs',AN.vs.join(','));
  if(md==='match'&&AN.mid)q.set('m',AN.mid);if(md==='era'){q.set('em',AN.em);if(AN.lgs.length)q.set('lgs',AN.lgs.join(','))}
  return '/'+md+'?'+q.toString().replace(/%2C/g,',')}
 function anSync(){if(view!=='analysis')return;const h='#/'+(GEN==='w'?'women/':'men/')+'analysis'+anQS();if(location.hash!==h)history.replaceState(null,'',h)}
@@ -2358,14 +2359,14 @@ function anLegend(items,attr){return `<div class="an-leg">${items.map(i=>`<butto
 const anTip=document.createElement('div');anTip.id='an-tip';anTip.hidden=true;document.body.appendChild(anTip);
 function anNear(sv,e){const id=sv.dataset.id,P=AN_PTS[id];if(!P||!P.length)return null;const ct=sv.getScreenCTM();if(!ct)return null;const pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(ct.inverse());let best=null,bd=1e9;for(const p of P){const d=(p.x-q.x)**2+(p.y-q.y)**2;if(d<bd){bd=d;best=p}}const lim=(sv.viewBox.baseVal.width/sv.getBoundingClientRect().width)*26;return bd<=lim*lim?best:null}
 function anShow(sv,p,e){const hot=sv.querySelector('.an-hot');document.querySelectorAll('#analysis .an-hot').forEach(c=>c!==hot&&c.setAttribute('cx',-99));hot&&(hot.setAttribute('cx',p.x),hot.setAttribute('cy',p.y));sv.style.cursor=p.go?'pointer':'';
- anTip.innerHTML=p.tip+(p.go?'<em>'+(p.go[0]==='g'?'Tap to open the profile':'Tap to analyse this match')+'</em>':'');anTip.hidden=false;anTip._p=p;
+ anTip.innerHTML=p.tip+(p.go?'<em>'+(p.go[0]==='g'?'Tap to open the profile':p.go[0]==='v'?'Tap to add or remove from the comparison':'Tap to analyse this match')+'</em>':'');anTip.hidden=false;anTip._p=p;
  const r=anTip.getBoundingClientRect();let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-6)x=e.clientX-r.width-14;if(y+r.height>innerHeight-6)y=e.clientY-r.height-14;anTip.style.left=Math.max(4,x)+'px';anTip.style.top=Math.max(4,y)+'px'}
 function anHide(){if(anTip.hidden)return;anTip.hidden=true;anTip._p=null;document.querySelectorAll('#analysis .an-hot').forEach(c=>c.setAttribute('cx',-99))}
 document.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const sv=e.target.closest&&e.target.closest('#analysis .an-sv svg');if(!sv){anHide();return}const p=anNear(sv,e);if(!p){anHide();sv.style.cursor='';return}anShow(sv,p,e)});
 document.addEventListener('pointerdown',e=>{if(!(e.target.closest&&e.target.closest('#analysis .an-sv svg')))anHide()});
 addEventListener('scroll',anHide,{passive:true});
 document.addEventListener('click',e=>{const sv=e.target.closest&&e.target.closest('#analysis .an-sv svg');if(!sv)return;const p=anNear(sv,e);if(!p){anHide();return}if(anTip._p!==p||!p.go){anShow(sv,p,e);return}anHide();const [k,v]=p.go.split(':');
- if(k==='g')openProf(+v);else if(k==='m'){AN.mod='match';AN.mid=+v;AN.mseason='';rAnalysis();window.scrollTo(0,0)}});
+ if(k==='g')openProf(+v);else if(k==='m'){AN.mod='match';AN.mid=+v;AN.mseason='';rAnalysis();window.scrollTo(0,0)}else if(k==='v'){const i=AN.vs.indexOf(+v);if(i>=0)AN.vs.splice(i,1);else{AN.vs.push(+v);AN.vs=AN.vs.slice(-4)}if(AN.venue!==''&&+AN.venue===+v&&i>=0)AN.venue='';anRedraw()}});
 
 /* export: PNG (SVG painted on a canvas with resolved theme colours) and CSV */
 function anDl(name,blob){const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
@@ -2387,11 +2388,12 @@ async function anPNG(id){const card=document.querySelector(`#analysis .an-card[d
 function anYears(){const s=new Set();(PK&&PK.m||[]).forEach(m=>s.add(anYr(m)));if(AN.mod==='scatter'&&AN.all&&anRows)anRows.yrs.forEach(y=>s.add(y));return [...s].filter(Boolean).sort((a,b)=>a-b)}
 function anTeams(){const s=new Set();PK.m.forEach(m=>{const y=anYr(m);if(AN.y0&&y<AN.y0||AN.y1&&y>AN.y1)return;s.add(m.t1);s.add(m.t2)});if(AN.team!=='')s.add(+AN.team);return [...s].filter(t=>t>=0).sort((a,b)=>D.teams[a].localeCompare(D.teams[b]))}
 function anVenues(){const c=new Map();PK.m.forEach(m=>{if(m.v>=0)c.set(m.v,(c.get(m.v)||0)+1)});return [...c.entries()].sort((a,b)=>b[1]-a[1]).map(e=>e[0])}
-const AN_USE={scatter:{team:0,venue:0,ph:0},match:{team:1,venue:1,ph:1},era:{team:1,venue:1,ph:1},elo:{team:1,venue:0,ph:0}};
+const AN_USE={scatter:{team:0,venue:0,ph:0},match:{team:1,venue:1,ph:1},era:{team:1,venue:1,ph:1},elo:{team:1,venue:0,ph:0},compare:{team:0,venue:0,ph:0},mu:{team:1,venue:0,ph:0},venue:{team:1,venue:1,ph:1},h2h:{team:1,venue:1,ph:0}};
+const AN_FN=()=>({scatter:anScatter,match:anMatch,era:anEra,elo:anElo,compare:anCmp,mu:anMu,venue:anVen,h2h:anH2H});
 function anFB(){const u=AN_USE[AN.mod],ys=anYears(),why='Not used by this view';
  const sel=(k,lab,opts,cur,on)=>`<label class="${on?'':'off'}"${on?'':` title="${why}"`}>${lab}<select data-anf="${k}"${on?'':' disabled'}>${opts.map(o=>`<option value="${esc(o[0])}"${String(o[0])===String(cur)?' selected':''}>${esc(o[1])}</option>`).join('')}</select></label>`;
- const lgOpts=(AN.mod==='scatter'?[['*','All T20 (every competition)']]:[]).concat(D.comps.map(c=>[c.c,c.name||c.c]));
- return sel('lg','League',lgOpts,AN.mod==='scatter'&&AN.all?'*':LG,1)
+ const lgOpts=(AN_ALLOK[AN.mod]?[['*','All T20 (every competition)']]:[]).concat(D.comps.map(c=>[c.c,c.name||c.c]));
+ return sel('lg','League',lgOpts,AN_ALLOK[AN.mod]&&AN.all?'*':LG,1)
   +sel('y0','From',[[0,'Earliest']].concat(ys.map(y=>[y,y])),AN.y0,1)+sel('y1','To',[[0,'Latest']].concat(ys.slice().reverse().map(y=>[y,y])),AN.y1,1)
   +sel('team','Team',[['','All teams']].concat(anTeams().map(t=>[t,D.teams[t]])),AN.team,u.team)
   +sel('venue','Venue',[['','All venues']].concat(anVenues().map(v=>[v,PK.venues[v]])),AN.venue,u.venue)
@@ -2400,26 +2402,29 @@ function anFB(){const u=AN_USE[AN.mod],ys=anYears(),why='Not used by this view';
 async function rAnalysis(){const sec=$('#analysis'),body=sec&&sec.querySelector('.body');if(!body)return;const tk=++anTok;
  if(AN.plg){const p=AN.plg;AN.plg=null;if(p!==LG&&D.comps.some(c=>c.c===p)){LG=p;store.set('t20_lg_'+GEN,LG);anLgP=openLeague()}}
  {const lp=anLgP;if(lp){await lp;if(anLgP===lp)anLgP=null;if(tk!==anTok)return}}
- if(!PK)return;if(AN.mod==='scatter'&&AN.all&&!anRows)try{await anLoadRows()}catch(e){}
+ if(!PK)return;if(AN_ALLOK[AN.mod]&&AN.all&&!anRows)try{await anLoadRows()}catch(e){}
  for(const k in AN_PTS)delete AN_PTS[k];for(const k in AN_CSV)delete AN_CSV[k];
  const md=AN_MODS.find(m=>m[0]===AN.mod)||AN_MODS[0];
  body.innerHTML=`<div class="an-mods" role="tablist">${AN_MODS.map(m=>`<button type="button" role="tab" data-anm="${m[0]}" aria-selected="${m[0]===AN.mod}"><b>${m[1]}</b><small>${m[2]}</small></button>`).join('')}</div>
  <div class="an-fb">${anFB()}</div><div id="an-main"><p class="note">Loading ${esc(md[1])}…</p></div>`;
- const main=$('#an-main');try{await ({scatter:anScatter,match:anMatch,era:anEra,elo:anElo})[AN.mod](main,tk)}catch(e){if(tk===anTok)main.innerHTML='<p class="note">Could not load this view: '+esc(e.message)+'</p>'}
+ const main=$('#an-main');try{await AN_FN()[AN.mod](main,tk)}catch(e){if(tk===anTok)main.innerHTML='<p class="note">Could not load this view: '+esc(e.message)+'</p>'}
  if(tk===anTok)anSync()}
-async function anRedraw(){const main=$('#an-main');if(!main)return;const tk=++anTok,fq=document.activeElement&&document.activeElement.id==='an-q';for(const k in AN_PTS)delete AN_PTS[k];try{await ({scatter:anScatter,match:anMatch,era:anEra,elo:anElo})[AN.mod](main,tk)}catch(e){main.innerHTML='<p class="note">'+esc(e.message)+'</p>'}
- if(fq){const q=$('#an-q');if(q){q.focus();const n=q.value.length;try{q.setSelectionRange(n,n)}catch(_){}}}anSync()}
+async function anRedraw(){const main=$('#an-main');if(!main)return;const tk=++anTok,fq0=document.activeElement&&document.activeElement.id,fq=fq0&&/^an-/.test(fq0)?fq0:'';for(const k in AN_PTS)delete AN_PTS[k];try{await AN_FN()[AN.mod](main,tk)}catch(e){main.innerHTML='<p class="note">'+esc(e.message)+'</p>'}
+ if(fq){const q=document.getElementById(fq);if(q){q.focus();const n=q.value.length;try{q.setSelectionRange(n,n)}catch(_){}}}anSync()}
 document.addEventListener('click',async e=>{const t=e.target.closest('#analysis [data-anm],#analysis [data-ana],#analysis [data-anx],#analysis [data-anc]');if(!t)return;
  if(t.dataset.anm){if(AN.mod===t.dataset.anm)return;AN.mod=t.dataset.anm;rAnalysis();return}
  if(t.dataset.anx){t.dataset.anx==='png'?anPNG(t.dataset.id).catch(()=>{}):anCSV(t.dataset.id);return}
  if(t.dataset.ana==='link'){const u=location.href;try{await navigator.clipboard.writeText(u);t.textContent='Link copied'}catch(_){prompt('Copy this link',u)}setTimeout(()=>{t.textContent='Copy link'},1600);return}
- if(t.dataset.ana==='reset'){Object.assign(AN,{y0:0,y1:0,team:'',venue:'',ph:'all',x:'avg',y:'sr',minb:0,all:0,q:'',mid:0,lgs:[],em:'rpo',rh:0});rAnalysis();return}
+ if(t.dataset.ana==='reset'){Object.assign(AN,{y0:0,y1:0,team:'',venue:'',ph:'all',x:'avg',y:'sr',minb:0,all:0,q:'',mid:0,lgs:[],em:'rpo',rh:0,cm:'bat',cp:[],ca:'',mm:'type',mc:'sr',mb:[],mw:[],vs:[]});rAnalysis();return}
  const [k,v]=t.dataset.anc.split(':');
  if(k==='rh'){AN.rh^=1<<+v;anRedraw()}else if(k==='team'){AN.team=AN.team===v?'':v;rAnalysis()}else if(k==='lgs'){const L=AN.lgs.length?AN.lgs:[LG],i=L.indexOf(v);AN.lgs=i>=0?L.filter(x=>x!==v):L.concat(v).slice(-6);if(!AN.lgs.length)AN.lgs=[LG];anRedraw()}
+ else if(k==='cm'){AN.cm=v;AN.ca='';if(AN.cpAuto)AN.cp=[];anRedraw()}else if(k==='ca'||k==='mm'||k==='mc'){AN[k]=v;anRedraw()}
+ else if(k==='cp'||k==='mb'||k==='mw'||k==='vs'){if(k==='cp')AN.cpAuto=0;const L=AN[k];if(!L.includes(+v))L.push(+v);if(k==='cp'||k==='vs')AN[k]=L.slice(-4);anRedraw()}
+ else if(k==='cpx'||k==='mbx'||k==='mwx'||k==='vsx'){const kk=k.slice(0,2);if(kk==='cp')AN.cpAuto=0;AN[kk]=AN[kk].filter(x=>x!==+v);anRedraw()}
  else if(k==='em'){AN.em=v;anRedraw()}else if(k==='pre'){const [x,y]=v.split(',');AN.x=x;AN.y=y;anRedraw()}else if(k==='m'){AN.mid=+v;anRedraw()}});
 document.addEventListener('change',async e=>{const t=e.target;if(!t.closest||!t.closest('#analysis'))return;
  if(t.dataset.anf){const k=t.dataset.anf,v=t.value;
-  if(k==='lg'){if(v==='*'){AN.all=1}else{AN.all=0;if(v!==LG){if(AN.lgs.length)AN.lgs=[v].concat(AN.lgs.filter(x=>x!==v)).slice(0,6);LG=v;store.set('t20_lg_'+GEN,LG);AN.team='';AN.venue='';AN.mid=0;AN.y0=0;AN.y1=0;await openLeague()}}}
+  if(k==='lg'){if(v==='*'){AN.all=1}else{AN.all=0;if(v!==LG){if(AN.lgs.length)AN.lgs=[v].concat(AN.lgs.filter(x=>x!==v)).slice(0,6);LG=v;store.set('t20_lg_'+GEN,LG);AN.team='';AN.venue='';AN.mid=0;AN.vs=[];AN.y0=0;AN.y1=0;await openLeague()}}}
   else if(k==='y0'||k==='y1'){AN[k]=+v;if(AN.y0&&AN.y1&&AN.y0>AN.y1){if(k==='y0')AN.y1=AN.y0;else AN.y0=AN.y1}AN.mid=0}
   else{AN[k]=v;if(k!=='ph')AN.mid=0}
   rAnalysis();return}
@@ -2629,6 +2634,183 @@ async function anElo(main,tk){const E=PK.elo;if(!E||!E.series){main.innerHTML='<
 .an-sum{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px;font-size:13px}.an-sum i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}.an-sum em{font-style:normal;font-weight:700;margin-left:4px}
 .an-et td i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:middle}.an-et small{color:var(--mute)}.an-et tr.on{background:color-mix(in srgb,var(--accent) 14%,transparent)}
 .pos{color:#2E9E6B}.neg{color:#D64545}
+`;document.head.appendChild(s)})();
+
+/* ---- ui24: Analysis phase 2: Compare studio, Matchup heatmap, Venue analyser, Head-to-head matrix ---- */
+const AN_ALLOK={scatter:1,compare:1,mu:1};
+const anPct=(arr,v,low)=>{if(v==null||!isFinite(v)||!arr.length)return null;let lo=0,hi=arr.length;while(lo<hi){const m=(lo+hi)>>1;if(arr[m]<v)lo=m+1;else hi=m}let e=lo;while(e<arr.length&&arr[e]===v)e++;const p=(lo+(e-lo)/2)/arr.length*100;return low?100-p:p};
+const anGofName=n=>PI&&PI.has(n)?PI.get(n):null;
+const AN_BT=['Right-arm pace','Left-arm pace','Off-spin','Leg-spin','Left-arm orthodox','Left-arm wrist-spin'];
+function anBTi(g){const s=g!=null?stOf(g):null;if(!s||!s.bowl)return -1;const b=s.bowl.split(' / ')[0];if(/wrist/i.test(b))return 5;if(/orthodox/i.test(b)||b==='Left-arm slow')return 4;if(/legbreak/i.test(b))return 3;if(/offbreak/i.test(b))return 2;if(/fast|medium/i.test(b))return /^Left/.test(b)?1:0;return -1}
+function anScopeAgg(R,fn){const cols=R.cols,n=cols.length,ci=PM.comps.indexOf(LG),A=new Map();for(const r of R.rows){if(!AN.all&&r[1]!==ci)continue;if(AN.y0&&r[2]<AN.y0||AN.y1&&r[2]>AN.y1)continue;if(fn&&!fn(r))continue;let a=A.get(r[0]);if(!a){a=new Array(n).fill(0);a[0]=r[0];A.set(r[0],a)}for(let i=3;i<n;i++)a[i]+=r[i]}
+ const o=new Map();A.forEach((a,g)=>{const x={};cols.forEach((c,i)=>x[c]=a[i]);o.set(g,x)});return o}
+const anScopeTxt=()=>(AN.all?'all T20 cricket':cname(LG))+(AN.y0||AN.y1?' · '+(AN.y0||'earliest')+'–'+(AN.y1||'latest'):'');
+function anPicker(id,ph,chips,attr){return `<div class="an-pk">${chips.map((c,i)=>`<span class="an-chip" style="--c:${c.c||AN_PAL[i%AN_PAL.length]}"><i></i>${esc(c.n)}<button type="button" data-anc="${attr}:${c.k}" aria-label="Remove ${esc(c.n)}">×</button></span>`).join('')}<label class="an-qw an-add"><input id="${id}" type="search" placeholder="${esc(ph)}" autocomplete="off"><div class="an-sug" id="${id}-s"></div></label></div>`}
+function anSugShow(id,list){const el=document.getElementById(id+'-s');if(el)el.innerHTML=list.length?list.map(x=>`<button type="button" data-anc="${x.a}">${esc(x.n)}${x.s?` <small>${esc(x.s)}</small>`:''}</button>`).join(''):''}
+function anRadar(id,axes,players,o){const W=o&&o.W||520,H=o&&o.H||440,cx=W/2,cy=H/2+6,R=Math.min(W,H)/2-74,n=axes.length,pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/n,r=R*Math.max(0,Math.min(100,v))/100;return [cx+Math.cos(a)*r,cy+Math.sin(a)*r]};let g='';
+ [25,50,75,100].forEach(v=>{g+=`<polygon class="rg${v===50?' r50':''}" points="${axes.map((_,i)=>pt(i,v).map(x=>x.toFixed(1)).join(',')).join(' ')}"/>`});
+ axes.forEach((ax,i)=>{const [x,y]=pt(i,100),[lx,ly]=pt(i,118);g+=`<line class="gr" x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/><text class="lb ax2" x="${lx.toFixed(1)}" y="${(ly+4).toFixed(1)}" text-anchor="${Math.abs(lx-cx)<8?'middle':lx<cx?'end':'start'}">${esc(ax.n)}</text>`});
+ g+=`<text x="${cx+3}" y="${(cy-R/2+3).toFixed(1)}" class="rgt">50th</text><text x="${cx+3}" y="${(cy-R+3).toFixed(1)}" class="rgt">100th</text>`;
+ players.forEach(p=>{const P=axes.map((ax,i)=>pt(i,p.v[i]==null?0:p.v[i]));g+=`<polygon points="${P.map(q=>q.map(x=>x.toFixed(1)).join(',')).join(' ')}" fill="${p.c}" fill-opacity=".14" stroke="${p.c}" stroke-width="2.4" stroke-linejoin="round"/>`;
+  P.forEach((q,i)=>{if(p.v[i]==null)return;g+=`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="3.6" fill="${p.c}" stroke="var(--card)" stroke-width="1.2"/>`;anPt(id,+q[0].toFixed(1),+q[1].toFixed(1),`<b>${esc(p.n)}</b><br>${esc(axes[i].n)}: <b>${p.raw[i]}</b><br>${dnaOrd(p.v[i])} percentile`,p.go)})});
+ return `<svg viewBox="0 0 ${W} ${H}" data-id="${id}" role="img" aria-label="Radar" xmlns="http://www.w3.org/2000/svg" class="an-rad">${g}<circle class="an-hot" r="7" cx="-99" cy="-99"/></svg>`}
+function anGroupBars(id,groups,series,o){const F=anFrame({W:o.W||760,H:o.H||260,x0:0,x1:groups.length,y0:0,y1:o.max||Math.max(1,...series.flatMap(s=>s.v.filter(v=>v!=null)))*1.15,xt:[],yl:o.yl});let g='';const gw=F.X(1)-F.X(0),bw=Math.min(34,gw*.8/series.length);
+ groups.forEach((gr,i)=>{const x0=F.X(i)+gw/2-bw*series.length/2;if(o.hi===i)g+=`<rect class="phs" x="${F.X(i).toFixed(1)}" y="${F.T}" width="${gw.toFixed(1)}" height="${F.H-F.B-F.T}"/>`;
+  series.forEach((s,j)=>{const v=s.v[i];if(v==null)return;const x=x0+j*bw,y=F.Y(v);g+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(bw-3).toFixed(1)}" height="${(F.Y(0)-y).toFixed(1)}" rx="3" fill="${s.c}"/><text x="${(x+(bw-3)/2).toFixed(1)}" y="${(y-4).toFixed(1)}" text-anchor="middle" class="vl">${(o.f||(v=>v.toFixed(1)))(v)}</text>`;anPt(id,+(x+bw/2).toFixed(1),+y.toFixed(1),`<b>${esc(s.n)}</b><br>${esc(gr)}: <b>${(o.f||(v=>v.toFixed(2)))(v)}</b>${o.tip?o.tip(i,j):''}`)});
+  g+=`<text x="${(F.X(i)+gw/2).toFixed(1)}" y="${F.H-F.B+17}" text-anchor="middle" class="lb">${esc(gr)}</text>`});return anSvg(id,F,g,o.lab||'Bars')}
+
+/* ---------- Compare studio ---------- */
+const CMP_AX={bat:[['Strike rate',a=>a.balls?a.runs/a.balls*100:null,1],['Average',a=>a.inn-a.no>0?a.runs/(a.inn-a.no):null,1],['Boundary %',a=>a.balls?(a.f4+a.s6)/a.balls*100:null,1],['Dot avoidance',a=>a.balls?a.dots/a.balls*100:null,1,1,'% dots'],['Six hitting',a=>a.balls?a.s6/a.balls*100:null,1,0,' per 100 balls'],['Impact',a=>a.balls?a.sw/10/a.balls*100:null,2,0,' win-chance pts per 100 balls']],
+ bowl:[['Economy',a=>a.bballs?a.bruns/a.bballs*6:null,2,1],['Strike rate',a=>a.bw?a.bballs/a.bw:null,1,1,' balls per wicket'],['Average',a=>a.bw?a.bruns/a.bw:null,1,1],['Dot %',a=>a.bballs?a.bdots/a.bballs*100:null,1],['Boundary denial',a=>a.bbd?a.bballs/a.bbd:null,1,0,' balls per boundary'],['Impact',a=>a.bballs?a.bsw/10/a.bballs*100:null,2,0,' win-chance pts per 100 balls']]};
+const CMP_ARC={bat:[['runs','Runs',a=>a.runs,0],['sr','Strike rate',a=>a.balls>=30?a.runs/a.balls*100:null,1],['avg','Average',a=>a.balls>=30&&a.inn-a.no>0?a.runs/(a.inn-a.no):null,1],['bnd','Boundary %',a=>a.balls>=30?(a.f4+a.s6)/a.balls*100:null,1]],
+ bowl:[['wk','Wickets',a=>a.bw,0],['econ','Economy',a=>a.bballs>=30?a.bruns/a.bballs*6:null,2],['bsr','Bowling strike rate',a=>a.bballs>=30&&a.bw?a.bballs/a.bw:null,1],['dot','Dot %',a=>a.bballs>=30?a.bdots/a.bballs*100:null,1]]};
+async function anCmp(main,tk){const R=await anLoadRows();let PR=null,RK=null,DN=null;await Promise.all([ldPres().then(x=>PR=x).catch(()=>{}),ldRK().then(x=>RK=x).catch(()=>{}),dnaLoad().then(x=>DN=x).catch(()=>{})]);if(tk!==anTok)return;
+ const bat=AN.cm!=='bowl',k=bat?'bat':'bowl',A=anScopeAgg(R),vol=a=>bat?a.balls:a.bballs,minB=AN.all?500:150;
+ let sel=AN.cp.filter(g=>A.has(g)||PM.names[g]);if(!sel.length){sel=[...A.values()].sort((a,b)=>bat?b.runs-a.runs:b.bw-a.bw).slice(0,2).map(a=>a.g);AN.cp=sel.slice();AN.cpAuto=1}
+ const pool=[...A.values()].filter(a=>vol(a)>=minB),ax=CMP_AX[k].map(d=>({n:d[0],f:d[1],d:d[2],low:d[3],u:d[4]||'',arr:pool.map(d[1]).filter(v=>v!=null&&isFinite(v)).sort((x,y)=>x-y)}));
+ const prM=new Map(),warM=new Map();if(PR){const o=16;(bat?PR.bat:PR.bow).forEach(r=>{if(r[o]>=60)prM.set(PR.names[r[0]],r[o+5]/10/(r[o]+100)*100)})}
+ if(RK)RK.rows.forEach(r=>{const b=bat?r[7]:r[8];if(b>=300)warM.set(RK.names[r[0]],(bat?r[1]:r[2])/100)});
+ const prA=[...prM.values()].sort((a,b)=>a-b),waA=[...warM.values()].sort((a,b)=>a-b);
+ const axes=ax.concat([{n:'Under pressure',ext:'pr',d:1,u:' index (career)'},{n:'WAR',ext:'war',d:1,u:' (career)'}]);
+ const players=sel.map((g,i)=>{const a=A.get(g)||null,nm=PM.names[g],v=[],raw=[];axes.forEach(x=>{if(x.ext){const M=x.ext==='pr'?prM:warM,val=M.get(nm);v.push(val==null?null:anPct(x.ext==='pr'?prA:waA,val));raw.push(val==null?'–':anN(val,x.d)+x.u)}else{const val=a?x.f(a):null;v.push(val==null?null:anPct(x.arr,val,x.low));raw.push(val==null?'–':anN(val,x.d)+x.u)}});
+  return {g,n:nm,c:AN_PAL[i%AN_PAL.length],a,v,raw,go:'g:'+g,small:!a||vol(a)<minB}});
+ const chips=players.map(p=>({k:p.g,n:p.n,c:p.c}));
+ const ctl=`<div class="an-ctl"><div class="an-seg">${[['bat','Batting'],['bowl','Bowling']].map(o=>`<button type="button" data-anc="cm:${o[0]}" aria-pressed="${k===o[0]}">${o[1]}</button>`).join('')}</div></div>${anPicker('an-cq',players.length>=4?'Four players max: remove one to add another':'Add a player (up to 4)…',chips,'cpx')}`;
+ const sub=`Each spoke is a percentile against every player with ${minB}+ balls ${bat?'faced':'bowled'} in ${esc(anScopeTxt())} (${pool.length.toLocaleString()} players): further out is better, so economy, average and dot balls are flipped for ${bat?'batters':'bowlers'} where lower is better. “Under pressure” and WAR are career figures across all T20.${players.some(p=>p.small)?' A player below the minimum is still drawn, but treat the shape as a small sample.':''}`;
+ const rad=anRadar('cmp',axes,players.filter(p=>p.v.some(x=>x!=null)),{});
+ const tbl=`<div class="tw"><table class="an-ct"><tr><th></th>${players.map(p=>`<th><i class="an-d" style="background:${p.c}"></i>${esc(p.n)}${p.small?' <small>small sample</small>':''}</th>`).join('')}</tr>${axes.map((x,i)=>{const best=Math.max(...players.map(p=>p.v[i]==null?-1:p.v[i]));return `<tr><th>${esc(x.n)}</th>${players.map(p=>`<td class="${p.v[i]!=null&&p.v[i]===best&&players.length>1?'on':''}"><b>${esc(p.raw[i])}</b>${p.v[i]!=null?`<small>${dnaOrd(p.v[i])} percentile</small>`:''}</td>`).join('')}</tr>`}).join('')}
+  <tr><th>Volume</th>${players.map(p=>`<td>${p.a?(bat?`${p.a.runs} runs · ${p.a.balls} balls`:`${p.a.bw} wkts · ${p.a.bballs} balls`)+` · ${p.a.mat} matches`:'no data in this scope'}</td>`).join('')}</tr></table></div>`;
+ const rows=[['Measure'].concat(players.map(p=>p.n+' value'),players.map(p=>p.n+' percentile'))].concat(axes.map((x,i)=>[x.n].concat(players.map(p=>p.raw[i]),players.map(p=>p.v[i]==null?'':Math.round(p.v[i])))));
+ let out=ctl+anCard('cmp',(bat?'Batting':'Bowling')+' radar',sub,rad,tbl,(bat?'Batting':'Bowling')+' radar · '+players.map(p=>p.n).join(' v ')+' · '+anScopeTxt(),rows);
+ /* career arcs */
+ const am=CMP_ARC[k].find(m=>m[0]===AN.ca)||CMP_ARC[k][0],ci=PM.comps.indexOf(LG),YB=new Map();
+ for(const r of R.rows){if(!sel.includes(r[0]))continue;if(!AN.all&&r[1]!==ci)continue;const key=r[0]+'|'+r[2];let a=YB.get(key);if(!a){a=new Array(R.cols.length).fill(0);YB.set(key,a)}for(let i=3;i<R.cols.length;i++)a[i]+=r[i]}
+ const ser=players.map(p=>({p,pts:[...YB.entries()].filter(([key])=>+key.split('|')[0]===p.g).map(([key,a])=>{const o={};R.cols.forEach((c,i)=>o[c]=a[i]);return [+key.split('|')[1],am[2](o),o]}).filter(x=>x[1]!=null&&!(AN.y0&&x[0]<AN.y0)&&!(AN.y1&&x[0]>AN.y1)).sort((a,b)=>a[0]-b[0])}));
+ const allp=ser.flatMap(s=>s.pts),arcCtl=`<div class="an-pre">${CMP_ARC[k].map(m=>`<button type="button" data-anc="ca:${m[0]}" aria-pressed="${m[0]===am[0]}">${esc(m[1])}</button>`).join('')}</div>`;
+ if(allp.length){const xs=allp.map(p=>p[0]),ys=allp.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),F=anFrame({W:760,H:300,R:20,x0:x0-.4,x1:x1+.4,y0:am[3]===0?0:Math.max(0,Math.min(...ys)*.9),y1:Math.max(...ys)*1.1||1,xt:anTicks(x0,x1,Math.min(12,x1-x0||1)).filter(Number.isInteger),xl:'Year →',yl:'↑ '+am[1]});let g='';
+  ser.forEach(s=>{if(!s.pts.length)return;g+=`<path d="${s.pts.map((p,i)=>(i&&p[0]-s.pts[i-1][0]===1?'L':'M')+F.X(p[0]).toFixed(1)+' '+F.Y(p[1]).toFixed(1)).join('')}" fill="none" stroke="${s.p.c}" stroke-width="2.4"/>`;const lp=s.pts[s.pts.length-1];g+=`<text class="pl" x="${(F.X(lp[0])+6).toFixed(1)}" y="${(F.Y(lp[1])-7).toFixed(1)}" text-anchor="${F.X(lp[0])>F.W-120?'end':'start'}" fill="${s.p.c}">${esc(s.p.n)}</text>`;s.pts.forEach(p=>{const x=F.X(p[0]),y=F.Y(p[1]);g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.6" fill="${s.p.c}" stroke="var(--card)" stroke-width="1.2"/>`;anPt('arc',+x.toFixed(1),+y.toFixed(1),`<b>${esc(s.p.n)} · ${p[0]}</b><br>${esc(am[1])}: <b>${anN(p[1],am[3])}</b><br>${bat?p[2].runs+' runs off '+p[2].balls:p[2].bw+' wkts in '+p[2].bballs+' balls'} · ${p[2].mat} matches`,s.p.go)})});
+  const arows=[['Player','Year',am[1],'Matches']].concat(ser.flatMap(s=>s.pts.map(p=>[s.p.n,p[0],anN(p[1],am[3]),p[2].mat])));
+  out+=anCard('arc','Career arc',`${esc(am[1])} by calendar year in ${esc(AN.all?'all T20 cricket':cname(LG))}. Rates need 30+ balls in a year; a gap in a line is a year with too little cricket.`,anSvg('arc',F,g,'Career arc'),arcCtl,'Career arc · '+am[1]+' · '+players.map(p=>p.n).join(' v '),arows)}
+ else out+=anCard('arc','Career arc','',null,arcCtl+'<p class="note">No yearly data for these players in this scope.</p>');
+ /* phase style from DNA */
+ if(DN){const ph=players.map(p=>({p,r:dnaRow(k,p.n)})).filter(x=>x.r);if(ph.length){const ser2=ph.map(x=>({n:x.p.n,c:x.p.c,v:[0,1,2].map(i=>x.r[3][i])}));
+  out+=anCard('phs',bat?'Strike rate by phase':'Economy by phase',`Career figures across all T20 from Player DNA: how each ${bat?'batter scores':'bowler goes'} in the powerplay, the middle overs and at the death.${ph.length<players.length?' Players without enough balls for DNA are left out.':''}`,anGroupBars('phs',['Powerplay','Middle overs','Death'],ser2,{yl:bat?'↑ Strike rate':'↑ Economy',f:v=>bat?v.toFixed(0):v.toFixed(1),lab:'Phase style'}),'','Phase style · '+ph.map(x=>x.p.n).join(' v '),[['Player','Powerplay','Middle','Death']].concat(ser2.map(s=>[s.n].concat(s.v.map(v=>anN(v,bat?1:2))))))}}
+ main.innerHTML=out;anCmpSearch=q=>{const t=q.trim().toLowerCase();if(t.length<2){anSugShow('an-cq',[]);return}const L=[...A.values()].filter(a=>(PM.names[a.g]||'').toLowerCase().includes(t)&&!sel.includes(a.g)).sort((a,b)=>(b.balls+b.bballs)-(a.balls+a.bballs)).slice(0,8);anSugShow('an-cq',sel.length>=4?[]:L.map(a=>({a:'cp:'+a.g,n:PM.names[a.g],s:bat?a.runs+' runs':a.bw+' wkts'})))}}
+let anCmpSearch=null;
+
+/* ---------- Matchup heatmap ---------- */
+async function anMu(main,tk){const M=await muLoad(),R=await anLoadRows();if(tk!==anTok)return;if(!M.nid)M.nid=new Map(M.names.map((n,i)=>[n,i]));
+ const byT=AN.mm!=='bowler',useSR=AN.mc!=='out',A=anScopeAgg(R),muOf=g=>M.nid.get(PM.names[g]);
+ let bats=AN.mb.filter(i=>M.bt.has(i)),note='';
+ if(!bats.length){if(AN.team!==''){const sc=await ldSc(LG).catch(()=>null),SC=sc&&(sc.sc||sc),cnt=new Map(),tm=+AN.team;if(tk!==anTok)return;
+   if(SC)PK.m.forEach(m=>{const y=anYr(m);if(AN.y0&&y<AN.y0||AN.y1&&y>AN.y1)return;if(m.t1!==tm&&m.t2!==tm)return;const c=SC.M[m.id];if(!c||!c.i)return;const I=c.i[m.t1===tm?0:1];I&&I.b&&I.b.forEach(b=>{const id=M.nid.get(SC.names[b[0]]);if(id!=null&&M.bt.has(id))cnt.set(id,(cnt.get(id)||0)+b[2])})});
+   bats=[...cnt.entries()].sort((a,b)=>b[1]-a[1]).slice(0,10).map(e=>e[0]);note=`${D.teams[tm]}${/s$/.test(D.teams[tm])?'’':'’s'} most-used batters in ${cname(LG)}`}
+  if(!bats.length){bats=[...A.values()].sort((a,b)=>b.balls-a.balls).map(a=>muOf(a.g)).filter(i=>i!=null&&M.bt.has(i)).slice(0,10);note=`The 10 batters who faced most balls in ${anScopeTxt()}`}}
+ else note='Your chosen batters';
+ let cols;if(byT)cols=AN_BT.map((n,i)=>({k:i,n}));else{let bw=AN.mw.filter(i=>M.bw.has(i));if(!bw.length)bw=[...A.values()].sort((a,b)=>b.bballs-a.bballs).map(a=>muOf(a.g)).filter(i=>i!=null&&M.bw.has(i)).slice(0,8);cols=bw.map(i=>({k:i,n:M.names[i]}))}
+ const tyOf=new Map(),ty=w=>{if(!tyOf.has(w))tyOf.set(w,anBTi(anGofName(M.names[w])));return tyOf.get(w)};
+ const cell=(b,c)=>{let n=0,r=0,o=0;for(const i of muPairsFor(M,b,true)){const w=M.W[i];if(byT?ty(w)===c.k:w===c.k){n+=M.N[i];r+=M.R[i];o+=M.O[i]}}return {n,r,o}};
+ const grid=bats.map(b=>{const bt=M.bt.get(b),all={n:bt[1],r:bt[2],o:bt[3]};return {b,all,cells:cols.map(c=>cell(b,c))}});
+ const ctl=`<div class="an-ctl"><div class="an-seg">${[['type','v bowling types'],['bowler','v bowlers']].map(o=>`<button type="button" data-anc="mm:${o[0]}" aria-pressed="${(byT?'type':'bowler')===o[0]}">${o[1]}</button>`).join('')}</div><div class="an-seg">${[['sr','Colour by strike rate'],['out','Colour by dismissals']].map(o=>`<button type="button" data-anc="mc:${o[0]}" aria-pressed="${(useSR?'sr':'out')===o[0]}">${o[1]}</button>`).join('')}</div></div>
+  ${anPicker('an-mbq','Add a batter…',AN.mb.filter(i=>M.bt.has(i)).map(i=>({k:i,n:M.names[i],c:'var(--mute)'})),'mbx')}${byT?'':anPicker('an-mwq','Add a bowler…',AN.mw.filter(i=>M.bw.has(i)).map(i=>({k:i,n:M.names[i],c:'var(--mute)'})),'mwx')}`;
+ if(!grid.length){main.innerHTML=ctl+'<p class="note">No batters with matchup data for this choice.</p>';return}
+ const cw=byT?92:86,lw=150,tw=lw+cw*(cols.length+1)+8,rh=34,th=byT?40:96,H=th+grid.length*rh+8;let g='';
+ const lab=(x,y,t,rot)=>rot?`<text class="lb" transform="translate(${x},${y}) rotate(-35)" text-anchor="start">${esc(t)}</text>`:`<text class="lb" x="${x}" y="${y}" text-anchor="middle">${esc(t)}</text>`;
+ cols.concat([{n:'All bowling'}]).forEach((c,j)=>{const x=lw+j*cw+cw/2;g+=byT?lab(x,th-14,c.n.replace('Left-arm ','L-arm ').replace('Right-arm ','R-arm '),0):lab(x-14,th-8,c.n.length>18?c.n.slice(0,17)+'…':c.n,1)});
+ const col=(v)=>{if(v==null)return 'var(--card2)';const t=Math.max(-1,Math.min(1,v));return t>=0?`color-mix(in srgb,#2E9E6B ${Math.round(18+t*72)}%,var(--card))`:`color-mix(in srgb,#D64545 ${Math.round(18-t*72)}%,var(--card))`};
+ const rows=[['Batter'].concat(cols.map(c=>c.n+' runs'),cols.map(c=>c.n+' balls'),cols.map(c=>c.n+' outs'),['All runs','All balls','All outs'])];
+ grid.forEach((G,i)=>{const y=th+i*rh,sr0=G.all.r/G.all.n*100,bpd0=G.all.o?G.all.n/G.all.o:G.all.n;g+=`<text class="lb" x="${lw-8}" y="${y+rh/2+4}" text-anchor="end">${esc(M.names[G.b].length>22?M.names[G.b].slice(0,21)+'…':M.names[G.b])}</text>`;
+  G.cells.concat([G.all]).forEach((c,j)=>{const x=lw+j*cw,ok=c.n>=6,sr=c.n?c.r/c.n*100:0,bpd=c.o?c.n/c.o:null,v=!ok||j===cols.length?null:useSR?(sr/sr0-1)/.4:((bpd==null?c.n*1.5:bpd)/bpd0-1)/.6;
+   g+=`<rect x="${x+2}" y="${y+2}" width="${cw-4}" height="${rh-4}" rx="6" fill="${j===cols.length?'var(--card2)':col(v)}"${j===cols.length?' stroke="var(--line)"':''}/>`;
+   if(ok){g+=`<text x="${x+cw/2}" y="${y+rh/2+1}" text-anchor="middle" class="hv">${useSR?sr.toFixed(0):(c.o?Math.round(c.n/c.o)+' b/o':'not out')}</text><text x="${x+cw/2}" y="${y+rh/2+12}" text-anchor="middle" class="hs">${c.r}/${c.n}b · ${c.o} out</text>`}
+   else g+=`<text x="${x+cw/2}" y="${y+rh/2+4}" text-anchor="middle" class="hs">${c.n?c.n+' balls':'–'}</text>`;
+   anPt('mu',x+cw/2,y+rh/2,`<b>${esc(M.names[G.b])}</b> v ${esc(j===cols.length?'all bowling':cols[j].n)}<br>${c.r} runs off ${c.n} balls${c.n?' · SR '+sr.toFixed(0):''}<br>${c.o} dismissal${c.o===1?'':'s'}${bpd?' · '+Math.round(bpd)+' balls per dismissal':''}${j<cols.length&&ok?`<br>${useSR?(sr>=sr0?'Scores faster':'Scores slower')+' than his overall '+sr0.toFixed(0):'Overall: '+Math.round(bpd0)+' balls per dismissal'}`:j<cols.length?'<br>Fewer than 6 balls: not coloured':''}`)});
+  rows.push([M.names[G.b]].concat(G.cells.map(c=>c.r),G.cells.map(c=>c.n),G.cells.map(c=>c.o),[G.all.r,G.all.n,G.all.o]))});
+ const svg=`<svg viewBox="0 0 ${tw} ${H}" data-id="mu" role="img" aria-label="Matchup heatmap" xmlns="http://www.w3.org/2000/svg" style="min-width:${Math.min(tw,760)}px">${g}<circle class="an-hot" r="7" cx="-99" cy="-99"/></svg>`;
+ const sub=`${esc(note)}${AN.team!==''&&!AN.mb.length?'':''}. Matchup figures are career numbers across all T20 in the data (pairs with 8+ balls). ${useSR?'Green = scores faster than his own overall strike rate, red = slower.':'Green = gets out less often than usual, red = more often.'} Cells under 6 balls are not coloured.${byT?' Bowling type comes from the players file; bowlers without a known style are left out.':''}`;
+ main.innerHTML=ctl+anCard('mu',byT?'Batters v bowling types':'Batters v bowlers',sub,svg,`<div class="an-key"><span><i style="background:color-mix(in srgb,#D64545 80%,var(--card))"></i>${useSR?'slower':'out more'}</span><span><i style="background:var(--card2)"></i>about usual</span><span><i style="background:color-mix(in srgb,#2E9E6B 80%,var(--card))"></i>${useSR?'faster':'out less'}</span></div>`,'Matchups · '+note,rows);
+ anMuSearch=(id,q)=>{const t=q.trim().toLowerCase();if(t.length<2){anSugShow(id,[]);return}const bat=id==='an-mbq',L=(bat?M.bat:M.bowl).filter(p=>M.names[p[0]].toLowerCase().includes(t)).sort((a,b)=>b[1]-a[1]).slice(0,8);anSugShow(id,L.map(p=>({a:(bat?'mb:':'mw:')+p[0],n:M.names[p[0]],s:p[1]+' balls'})))}}
+let anMuSearch=null;
+
+/* ---------- Venue analyser ---------- */
+async function anVen(main,tk){const sc=await ldSc(LG).catch(()=>null);try{await ldPM();await ldST()}catch(e){}if(tk!==anTok)return;const SC=sc&&(sc.sc||sc),tm=AN.team===''?-1:+AN.team,V=new Map();
+ const tyCache=new Map(),tyN=i=>{if(!tyCache.has(i)){const g=anGofName(SC.names[i]),s=g!=null?stOf(g):null;tyCache.set(i,s&&s.type?(s.type==='Pace'?0:1):2)}return tyCache.get(i)};
+ for(const m of PK.m){if(m.v<0||!m.c)continue;const y=anYr(m);if(AN.y0&&y<AN.y0||AN.y1&&y>AN.y1)continue;if(tm>=0&&m.t1!==tm&&m.t2!==tm)continue;
+  let a=V.get(m.v);if(!a){a={v:m.v,n:0,s1:0,w1:0,s2:0,dec:0,bf:0,tossN:0,fld:0,tw:0,ph:[0,1,2].map(()=>[0,0]),b:0,bd:0,hi:0,hiM:null,ty:[[0,0,0],[0,0,0],[0,0,0]],last:''};V.set(m.v,a)}
+  a.n++;a.s1+=m.t[0];a.w1+=m.t[1];a.s2+=m.t[2];if(m.t[0]>a.hi){a.hi=m.t[0];a.hiM=m}if(m.d>a.last)a.last=m.d;
+  if(!m.dl&&(m.r==='runs'||m.r==='wickets')&&m.w>=0){a.dec++;if(m.w===m.t1)a.bf++}
+  if(m.tw>=0&&m.td){a.tossN++;if(m.td==='field')a.fld++;if(m.w===m.tw)a.tw++}
+  const tb=m.tb||120,pp=tb===100?25:36,dt=tb-24;let l=0;for(let i=0;i<m.c.length;i++){if(i===m.n1)l=0;const c=m.c[i],r=runsOf(c),leg=isLeg(c),p=l<pp?0:l>=dt?2:1;a.ph[p][0]+=r;if(leg){a.ph[p][1]++;a.b++;l++}if(c==='4'||c==='6')a.bd++}
+  const cd=SC&&SC.M[m.id];if(cd&&cd.i)cd.i.slice(0,2).forEach(I=>I&&I.w&&I.w.forEach(w=>{const t=tyN(w[0]);a.ty[t][0]+=w[4];a.ty[t][1]+=w[1];a.ty[t][2]+=w[2]}))}
+ const all=[...V.values()].filter(a=>a.n>=5),st=a=>({par:a.s1/a.n,ch:a.dec?(a.dec-a.bf)/a.dec*100:null,wk:a.ty[0][0]+a.ty[1][0]});
+ if(!all.length){main.innerHTML='<p class="note">No ground has 5+ matches for these filters.</p>';return}
+ let vs=AN.vs.filter(v=>V.has(v));if(AN.venue!==''&&!vs.includes(+AN.venue)&&V.has(+AN.venue))vs.unshift(+AN.venue);if(!vs.length)vs=all.slice().sort((a,b)=>b.n-a.n).slice(0,3).map(a=>a.v);vs=vs.slice(0,4);AN.vs=vs.slice();
+ const vn=v=>(PK.venues[v]||'').split(',')[0],colOf=v=>AN_PAL[vs.indexOf(v)%AN_PAL.length];
+ /* all grounds map */
+ const pts=all.map(a=>({a,...st(a)})).filter(p=>p.ch!=null),xs=pts.map(p=>p.par),ys=pts.map(p=>p.ch),nmax=Math.max(...pts.map(p=>p.a.n));
+ const F=anFrame({W:760,H:360,x0:Math.min(...xs)-5,x1:Math.max(...xs)+5,y0:Math.max(0,Math.min(...ys)-5),y1:Math.min(100,Math.max(...ys)+5),xl:'Par score (average first-innings total) →',yl:'↑ Chasing side wins %',yf:v=>v+'%'});let g='';
+ if(F.Y(50)>F.T&&F.Y(50)<F.H-F.B)g+=`<line class="gr5" x1="${F.L}" x2="${F.W-F.R}" y1="${F.Y(50).toFixed(1)}" y2="${F.Y(50).toFixed(1)}"/><text class="qt" x="${F.W-F.R-2}" y="${(F.Y(50)-4).toFixed(1)}" text-anchor="end">50% · coin flip</text>`;
+ const bx=[];pts.sort((a,b)=>b.a.n-a.a.n).forEach((p,pi)=>{const x=F.X(p.par),y=F.Y(p.ch),r=3+Math.sqrt(p.a.n/nmax)*12,on=vs.includes(p.a.v);g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${on?colOf(p.a.v):'var(--mute)'}" fill-opacity="${on?.9:.35}" stroke="var(--card)" stroke-width="1"/>`;
+  if(on||pi<4){const t=vn(p.a.v),w=t.length*5.8+4,rt=x<F.W-w-30,lx=rt?x+r+3:x-r-3-w;if(on||!bx.some(b=>lx<b[0]+b[2]&&lx+w>b[0]&&Math.abs(y-b[1])<13)){bx.push([lx,y,w]);g+=`<text class="pl" x="${(rt?x+r+3:x-r-3).toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="${rt?'start':'end'}">${esc(t)}</text>`}}
+  anPt('vmap',+x.toFixed(1),+y.toFixed(1),`<b>${esc(PK.venues[p.a.v])}</b><br>Par ${Math.round(p.par)} · chasers win ${Math.round(p.ch)}%<br>${p.a.n} matches · last ${esc(p.a.last)}`,'v:'+p.a.v)});
+ const mrows=[['Ground','Matches','Par score','Chasing wins %','Run rate']].concat(pts.map(p=>[PK.venues[p.a.v],p.a.n,anN(p.par,1),anN(p.ch,1),anN(p.a.ph.reduce((s,x)=>s+x[0],0)/Math.max(1,p.a.b)*6,2)]));
+ let out=anCard('vmap','Every ground at a glance',`Grounds in ${esc(cname(LG))} with 5+ matches${tm>=0?' involving '+esc(D.teams[tm]):''}${AN.y0||AN.y1?', '+(AN.y0||'earliest')+'–'+(AN.y1||'latest'):''}. Bubble size = matches. Tap a ground to add it to the comparison below (up to 4).`,anSvg('vmap',F,g,'Grounds'),'','Grounds · '+cname(LG),mrows);
+ /* side by side */
+ const S=vs.map(v=>V.get(v)),phI={pp:0,mid:1,dt:2}[AN.ph];
+ const chips=vs.map(v=>({k:v,n:vn(v),c:colOf(v)}));
+ const tr=(l,f,best)=>{const vals=S.map(f);const nums=vals.map(x=>typeof x==='number'?x:null),bv=best?Math[best](...nums.filter(x=>x!=null)):null;return `<tr><th>${l}</th>${vals.map((x,i)=>`<td class="${best&&nums[i]!=null&&nums[i]===bv&&S.length>1?'on':''}">${typeof x==='number'?anN(x,Number.isInteger(x)?0:1):x}</td>`).join('')}</tr>`};
+ const wk=a=>a.ty[0][0]+a.ty[1][0];
+ const tbl=`<div class="tw"><table class="an-ct"><tr><th></th>${S.map(a=>`<th><i class="an-d" style="background:${colOf(a.v)}"></i>${esc(vn(a.v))}</th>`).join('')}</tr>
+  ${tr('Matches',a=>a.n)}${tr('Par score (1st innings)',a=>`<b>${Math.round(a.s1/a.n)}/${Math.round(a.w1/a.n)}</b>`)}${tr('Average 2nd innings',a=>Math.round(a.s2/a.n))}
+  ${tr('Chasing side wins',a=>a.dec?`<b>${Math.round((a.dec-a.bf)/a.dec*100)}%</b> <small>of ${a.dec}</small>`:'–')}${tr('Toss winners chose to field',a=>a.tossN?Math.round(a.fld/a.tossN*100)+'%':'–')}${tr('Toss winner won',a=>a.tossN?Math.round(a.tw/a.tossN*100)+'%':'–')}
+  ${tr('Run rate',a=>a.b?+(a.ph.reduce((s,x)=>s+x[0],0)/a.b*6).toFixed(2):'–','max')}${tr('Boundary-ball %',a=>a.b?+(a.bd/a.b*100).toFixed(1):'–')}
+  ${tr('Wickets to pace',a=>wk(a)?`<b>${Math.round(a.ty[0][0]/wk(a)*100)}%</b> <small>econ ${a.ty[0][1]?(a.ty[0][2]/a.ty[0][1]*6).toFixed(2):'–'}</small>`:'–')}${tr('Wickets to spin',a=>wk(a)?`<b>${Math.round(a.ty[1][0]/wk(a)*100)}%</b> <small>econ ${a.ty[1][1]?(a.ty[1][2]/a.ty[1][1]*6).toFixed(2):'–'}</small>`:'–')}
+  ${tr('Highest first-innings total',a=>a.hiM?`${a.hi} <small>${esc(T(a.hiM.t1))}, ${esc(a.hiM.d.slice(0,4))}</small>`:'–')}</table></div>`;
+ const vrows=[['Measure'].concat(S.map(a=>PK.venues[a.v]))].concat([['Matches',a=>a.n],['Par score',a=>anN(a.s1/a.n,1)],['Average 2nd innings',a=>anN(a.s2/a.n,1)],['Chasing wins %',a=>a.dec?anN((a.dec-a.bf)/a.dec*100,1):''],['Toss winner chose field %',a=>a.tossN?anN(a.fld/a.tossN*100,1):''],['Powerplay run rate',a=>anN(a.ph[0][0]/Math.max(1,a.ph[0][1])*6,2)],['Middle run rate',a=>anN(a.ph[1][0]/Math.max(1,a.ph[1][1])*6,2)],['Death run rate',a=>anN(a.ph[2][0]/Math.max(1,a.ph[2][1])*6,2)],['Pace wickets',a=>a.ty[0][0]],['Spin wickets',a=>a.ty[1][0]],['Pace economy',a=>a.ty[0][1]?anN(a.ty[0][2]/a.ty[0][1]*6,2):''],['Spin economy',a=>a.ty[1][1]?anN(a.ty[1][2]/a.ty[1][1]*6,2):'']].map(([l,f])=>[l].concat(S.map(f))));
+ out+=anPicker('an-vq','Add a ground…',chips,'vsx')+anCard('vcmp','Grounds side by side','Pace and spin shares come from scorecards and each bowler’s style in the players file (bowlers with no known style are left out).',null,tbl,'Grounds side by side · '+S.map(a=>vn(a.v)).join(' v '),vrows);
+ out+=anCard('vph','Run rate by phase',`Runs per over in each phase, both innings together.${phI!=null?' The chosen phase is highlighted.':''}`,anGroupBars('vph',['Powerplay','Middle overs','Death overs'],S.map(a=>({n:vn(a.v),c:colOf(a.v),v:a.ph.map(x=>x[1]?x[0]/x[1]*6:null)})),{yl:'↑ Runs per over',f:v=>v.toFixed(2),hi:phI,lab:'Phase run rates'}),'','Phase run rates · '+S.map(a=>vn(a.v)).join(' v '),[['Ground','Powerplay','Middle','Death']].concat(S.map(a=>[PK.venues[a.v]].concat(a.ph.map(x=>anN(x[1]?x[0]/x[1]*6:null,2))))));
+ /* pace v spin share bars */
+ {const W=760,rh=38,H=24+S.length*rh;let g2='';S.forEach((a,i)=>{const t=wk(a)||1,p=a.ty[0][0]/t,y=20+i*rh,x0=170,bw=W-x0-60;g2+=`<text class="lb" x="${x0-8}" y="${y+16}" text-anchor="end">${esc(vn(a.v))}</text><rect x="${x0}" y="${y+4}" width="${(bw*p).toFixed(1)}" height="18" rx="4" fill="#3B6FE0"/><rect x="${(x0+bw*p).toFixed(1)}" y="${y+4}" width="${(bw*(1-p)).toFixed(1)}" height="18" rx="4" fill="#2E9E6B"/>`;
+  if(p>.08)g2+=`<text x="${x0+6}" y="${y+17}" class="hv2">Pace ${Math.round(p*100)}%</text>`;if(p<.92)g2+=`<text x="${x0+bw-6}" y="${y+17}" text-anchor="end" class="hv2">Spin ${Math.round((1-p)*100)}%</text>`;g2+=`<text x="${x0+bw+6}" y="${y+17}" class="pb">${wk(a)} wkts</text>`;
+  anPt('vps',x0+bw*p,y+13,`<b>${esc(PK.venues[a.v])}</b><br>Pace: ${a.ty[0][0]} wkts, econ ${a.ty[0][1]?(a.ty[0][2]/a.ty[0][1]*6).toFixed(2):'–'}<br>Spin: ${a.ty[1][0]} wkts, econ ${a.ty[1][1]?(a.ty[1][2]/a.ty[1][1]*6).toFixed(2):'–'}${a.ty[2][0]?'<br>Unknown style: '+a.ty[2][0]+' wkts':''}`)});
+  out+=anCard('vps','Pace v spin wickets','Share of wickets taken by pace and spin bowlers at each ground.',`<svg viewBox="0 0 ${W} ${H}" data-id="vps" role="img" aria-label="Pace v spin" xmlns="http://www.w3.org/2000/svg">${g2}<circle class="an-hot" r="7" cx="-99" cy="-99"/></svg>`,'','Pace v spin · '+S.map(a=>vn(a.v)).join(' v '),[['Ground','Pace wkts','Spin wkts','Unknown wkts','Pace balls','Spin balls','Pace runs','Spin runs']].concat(S.map(a=>[PK.venues[a.v],a.ty[0][0],a.ty[1][0],a.ty[2][0],a.ty[0][1],a.ty[1][1],a.ty[0][2],a.ty[1][2]])))}
+ main.innerHTML=out;anVenSearch=q=>{const t=q.trim().toLowerCase();if(t.length<2){anSugShow('an-vq',[]);return}anSugShow('an-vq',vs.length>=4?[]:all.filter(a=>!vs.includes(a.v)&&(PK.venues[a.v]||'').toLowerCase().includes(t)).sort((a,b)=>b.n-a.n).slice(0,8).map(a=>({a:'vs:'+a.v,n:vn(a.v),s:a.n+' matches'})))}}
+let anVenSearch=null;
+
+/* ---------- Head-to-head matrix ---------- */
+async function anH2H(main,tk){const tmSel=AN.team===''?-1:+AN.team,P=new Map(),key=(a,b)=>a+'|'+b,tot=new Map(),last=new Map();
+ for(const m of PK.m){const y=anYr(m);if(AN.y0&&y<AN.y0||AN.y1&&y>AN.y1)continue;if(AN.venue!==''&&m.v!=AN.venue)continue;if(m.t1<0||m.t2<0)continue;
+  const dec=m.w>=0&&m.r!=='no result';[[m.t1,m.t2],[m.t2,m.t1]].forEach(([a,b])=>{let p=P.get(key(a,b));if(!p){p={n:0,w:0,l:0,nr:0};P.set(key(a,b),p)}p.n++;if(!dec)p.nr++;else if(m.w===a)p.w++;else p.l++;
+   let t=tot.get(a);if(!t){t={n:0,w:0,l:0};tot.set(a,t)}t.n++;if(dec){if(m.w===a)t.w++;else t.l++}const k=key(Math.min(a,b),Math.max(a,b));if(!last.has(k)||last.get(k).d<m.d)last.set(k,m)})}
+ let teams=[...tot.keys()].sort((a,b)=>tot.get(b).n-tot.get(a).n);const cut=teams.length>16;teams=teams.slice(0,16);if(tmSel>=0&&tot.has(tmSel)&&!teams.includes(tmSel))teams[teams.length-1]=tmSel;
+ const wp=t=>{const x=tot.get(t);return x.w+x.l?x.w/(x.w+x.l):0};teams.sort((a,b)=>wp(b)-wp(a));
+ if(teams.length<2){main.innerHTML='<p class="note">Not enough matches for these filters.</p>';return}
+ const abC=new Map();teams.forEach(t=>abC.set(T(t),(abC.get(T(t))||0)+1));const TA=t=>abC.get(T(t))>1?T(t)+'·'+D.teams[t].split(' ').pop().slice(0,3):T(t);
+ const n=teams.length,cw=Math.max(48,Math.min(62,640/n)),lw=210,top=70,W=lw+cw*(n+1)+10,H=top+n*cw+10;let g='';
+ const col=(w,l)=>{if(w+l===0)return 'var(--card2)';const p=w/(w+l),c=Math.min(1,(w+l)/6),t=(p-.5)*2;return t>=0?`color-mix(in srgb,#2E9E6B ${Math.round((15+Math.abs(t)*70)*c+8)}%,var(--card))`:`color-mix(in srgb,#D64545 ${Math.round((15+Math.abs(t)*70)*c+8)}%,var(--card))`};
+ teams.forEach((t,j)=>{const x=lw+j*cw+cw/2;g+=`<text class="lb" x="${x}" y="${top-10}" text-anchor="middle">${esc(TA(t))}</text>`});g+=`<text class="lb" x="${lw+n*cw+cw/2}" y="${top-10}" text-anchor="middle">Overall</text><text class="axt" x="8" y="${top-30}" text-anchor="start">Row team’s record v column team →</text>`;
+ const rows=[['Team'].concat(teams.map(t=>'v '+D.teams[t]),['Overall won','Overall lost'])];
+ teams.forEach((a,i)=>{const y=top+i*cw,on=tmSel===a;g+=`<text class="lb${on?' hl':''}" x="${lw-8}" y="${y+cw/2+4}" text-anchor="end">${esc(D.teams[a].length>30?TA(a):D.teams[a])}</text>`;const r=[D.teams[a]];
+  teams.forEach((b,j)=>{const x=lw+j*cw;if(a===b){g+=`<rect x="${x+2}" y="${y+2}" width="${cw-4}" height="${cw-4}" rx="6" class="diag"/>`;r.push('');return}const p=P.get(key(a,b));if(!p){g+=`<rect x="${x+2}" y="${y+2}" width="${cw-4}" height="${cw-4}" rx="6" fill="var(--card2)" opacity=".5"/>`;r.push('');return}
+   const dim=tmSel>=0&&a!==tmSel&&b!==tmSel;g+=`<rect x="${x+2}" y="${y+2}" width="${cw-4}" height="${cw-4}" rx="6" fill="${col(p.w,p.l)}" opacity="${dim?.35:1}"/><text x="${x+cw/2}" y="${y+cw/2+2}" text-anchor="middle" class="hv">${p.w+p.l?Math.round(p.w/(p.w+p.l)*100)+'%':'–'}</text><text x="${x+cw/2}" y="${y+cw/2+13}" text-anchor="middle" class="hs">${p.w}-${p.l}</text>`;
+   const lm=last.get(key(Math.min(a,b),Math.max(a,b)));anPt('h2h',x+cw/2,y+cw/2,`<b>${esc(D.teams[a])} v ${esc(D.teams[b])}</b><br>Won ${p.w}, lost ${p.l}${p.nr?', '+p.nr+' no result':''} (${p.n} matches)${lm?`<br>Last met ${esc(lm.d)}: ${esc(resText(lm))}`:''}`,lm?'m:'+lm.id:null);r.push(p.w+'-'+p.l)});
+  const tt=tot.get(a),x=lw+n*cw;g+=`<rect x="${x+2}" y="${y+2}" width="${cw-4}" height="${cw-4}" rx="6" fill="${col(tt.w,tt.l)}" stroke="var(--line)"/><text x="${x+cw/2}" y="${y+cw/2+2}" text-anchor="middle" class="hv">${Math.round(wp(a)*100)}%</text><text x="${x+cw/2}" y="${y+cw/2+13}" text-anchor="middle" class="hs">${tt.w}-${tt.l}</text>`;
+  anPt('h2h',x+cw/2,y+cw/2,`<b>${esc(D.teams[a])}</b><br>Won ${tt.w} of ${tt.n} matches in this view (${Math.round(wp(a)*100)}% of results)`);r.push(tt.w,tt.l);rows.push(r)});
+ const svg=`<svg viewBox="0 0 ${W} ${H}" data-id="h2h" role="img" aria-label="Head-to-head matrix" xmlns="http://www.w3.org/2000/svg" style="min-width:${Math.min(W,720)}px">${g}<circle class="an-hot" r="7" cx="-99" cy="-99"/></svg>`;
+ const name='Head to head · '+cname(LG)+(AN.y0||AN.y1?' · '+(AN.y0||'earliest')+'–'+(AN.y1||'latest'):'')+(AN.venue!==''?' · '+PK.venues[AN.venue]:'');
+ main.innerHTML=anCard('h2h','Head-to-head matrix',`Read across: each cell is the row team’s win % against the column team (wins-losses below; no-results left out). Stronger colour = more matches. Teams sorted by overall win %.${cut?' Showing the 16 teams with most matches.':''}${AN.venue!==''?' Only matches at '+esc(PK.venues[AN.venue])+'.':''} Tap a cell to open the latest meeting.`,svg,`<div class="an-key"><span><i style="background:color-mix(in srgb,#D64545 80%,var(--card))"></i>row team usually loses</span><span><i style="background:var(--card2)"></i>even</span><span><i style="background:color-mix(in srgb,#2E9E6B 80%,var(--card))"></i>row team usually wins</span></div>`,name,rows)}
+
+/* ---------- phase 2 events ---------- */
+document.addEventListener('input',e=>{const t=e.target;if(!t.id)return;if(t.id==='an-cq'&&anCmpSearch)anCmpSearch(t.value);else if((t.id==='an-mbq'||t.id==='an-mwq')&&anMuSearch)anMuSearch(t.id,t.value);else if(t.id==='an-vq'&&anVenSearch)anVenSearch(t.value)});
+(function(){const s=document.createElement('style');s.id='an24';s.textContent=`
+.an-seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}.an-seg button{border:0;background:none;color:var(--ink);font:700 12.5px var(--fb),sans-serif;padding:7px 13px;cursor:pointer}.an-seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.an-pk{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}.an-chip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--c);background:color-mix(in srgb,var(--c) 14%,var(--card));border-radius:999px;padding:4px 4px 4px 10px;font:700 13px var(--fb),sans-serif}.an-chip i{width:9px;height:9px;border-radius:50%;background:var(--c)}.an-chip button{border:0;background:var(--card2);color:var(--ink);width:22px;height:22px;border-radius:50%;cursor:pointer;font-size:14px;line-height:1}
+.an-add{position:relative;flex:1 1 200px;max-width:340px}.an-add input{width:100%;border-radius:999px;padding:7px 12px;font:600 13px var(--fb),sans-serif}.an-sug{position:absolute;left:0;right:0;top:100%;z-index:20;display:flex;flex-direction:column;background:var(--card);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.3);overflow:hidden;margin-top:4px}.an-sug:empty{display:none}.an-sug button{border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left;padding:8px 12px;font:600 13px var(--fb),sans-serif;cursor:pointer;text-transform:none;letter-spacing:0}.an-sug button:hover{background:var(--card2)}.an-sug small{color:var(--mute);font-weight:500}
+.an-rad{max-width:560px;margin:0 auto;min-width:0!important}@media(min-width:1000px){.an-card:has(.an-rad){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:0 18px;align-items:center}.an-card:has(.an-rad)>.an-ch{grid-column:1/-1}}.an-sv .rg{fill:none;stroke:var(--line)}.an-sv .r50{stroke:var(--mute);stroke-dasharray:3 4;opacity:.7}.an-sv .rgt{font-size:9.5px;fill:var(--mute)}.an-sv .ax2{font-size:12px}
+.an-sv .vl{font-size:10.5px;font-weight:700;fill:var(--ink)}.an-sv .hv{font-weight:800;font-size:12.5px;fill:var(--ink)}.an-sv .hs{font-size:9.5px;fill:var(--mute)}.an-sv .hv2{font-weight:800;font-size:11.5px;fill:#fff}.an-sv .diag{fill:var(--line);opacity:.5}.an-sv .lb.hl{fill:var(--accent)}
+.an-ct th small,.an-ct td small{display:block;color:var(--mute);font-weight:500;font-size:11.5px}.an-ct td.on{background:color-mix(in srgb,var(--accent) 16%,transparent)}.an-ct td b{font-size:15px}
+.an-key{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 0;font-size:12px;color:var(--mute)}.an-key i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:5px;vertical-align:middle}
+@media(max-width:759px){.an-mods{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.an-mods button{padding:7px 6px;align-items:center;text-align:center}.an-mods button b{font-size:15px}.an-mods button small{display:none}}
 `;document.head.appendChild(s)})();
 
 /* ---- ui21: "Stadium Night" design system, app shell, theme, routing ---- */
@@ -2849,7 +3031,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#gen button'))setTime
 
 /* ---------- boot ---------- */
 
-function resetGen(){Object.assign(AN,{team:'',venue:'',mid:0,mseason:'',lgs:[],y0:0,y1:0,q:''});closeProf();PM=null;PI=null;PK=null;EXT=null;XS=null;cur=null;trendSel=null;wcomp='';simLG='';simAdj={};simRes=null;dvn=null;ssel=null;rsel=null;msel=[null,null];spool='out';fSeason='';fTeam='';pk='find';stopPlay&&stopPlay()}
+function resetGen(){Object.assign(AN,{team:'',venue:'',mid:0,mseason:'',lgs:[],y0:0,y1:0,q:'',cp:[],mb:[],mw:[],vs:[]});closeProf();PM=null;PI=null;PK=null;EXT=null;XS=null;cur=null;trendSel=null;wcomp='';simLG='';simAdj={};simRes=null;dvn=null;ssel=null;rsel=null;msel=[null,null];spool='out';fSeason='';fTeam='';pk='find';stopPlay&&stopPlay()}
 async function boot(){try{$('#boot').hidden=false;$('#boot').textContent='Loading…';D=await ld('core');{const LB={NPL:'Nepal Premier League',MSL:'Mzansi Super League','Other club':GEN==='w'?'Women’s T20 Challenge and Blaze (India)':'Other club T20 (European T20 PL, NZ HRV)'};D.comps.forEach(c=>{if(LB[c.c])c.name=LB[c.c]})}const sx=D.comps.reduce((s,c)=>s+c.n,0).toLocaleString()+(GEN==='w'?' women’s':' men’s')+' T20 matches · '+D.comps.length+' competitions';$('#sub').textContent=sx;
  document.querySelectorAll('#gen button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===GEN));
  const df=DEF(),have=D.comps.map(c=>c.c);LG=store.get('t20_lg_'+GEN);if(!have.includes(LG))LG=have.includes(df.lg)?df.lg:have[0];h2a=have.includes(df.a)?df.a:have[0];h2b=have.includes(df.b)?df.b:have[1];
