@@ -5,6 +5,10 @@ import json,gzip,base64,numpy as np,pandas as pd,re,collections
 sys.path.insert(0,'/mnt/user-data/outputs/ap')
 from mt import cands,st as STY,names as PN,bl
 from squads import SQ
+try:
+    from squads import PIN
+except ImportError:
+    PIN={}
 def enc(o):return base64.b64encode(gzip.compress(json.dumps(o,separators=(',',':'),allow_nan=False).encode(),9)).decode()
 pids=sorted(set(d.bat.unique())|set(d.bowl.unique())|set(d.ns.unique()));gid={p:i for i,p in enumerate(pids)}
 OV={'Rohit Sharma':397,'Mohammad Siraj':1488,'Abdul Samad':2057}
@@ -15,7 +19,8 @@ for k,t in SQ.items():
     L=[]
     for c in('bat','ar','bowl'):
         for n in t[c]:
-            if n in NOMATCH:g=-1
+            if n in PIN:g=PIN[n]
+            elif n in NOMATCH:g=-1
             elif n in OV:g=OV[n]
             else:
                 r=cands(ALIAS.get(n,n));g=r[0][2] if r else -1
