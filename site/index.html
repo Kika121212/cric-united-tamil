@@ -3148,63 +3148,71 @@ const xlJ=(a,f,n)=>a.map(f).filter(Boolean).slice(0,n||2).join('; ');
 function xlKeyNums(M,vk){const t7=M.xi.slice(0,7),bo=M.xi.filter(p=>p.bowls),sm=(a,f)=>a.reduce((x,p)=>x+(f(p)||0),0),S=(p,sc,k)=>p.st&&p.st[sc]?p.st[sc][k]:0,
   rB=sm(t7,p=>S(p,'rec','balls')),rBd=sm(t7,p=>S(p,'rec','f4')+S(p,'rec','s6')),wB=sm(bo,p=>S(p,'rec','bballs')),wR=sm(bo,p=>S(p,'rec','bruns')),H=new Map(APX.t[vk].h.r.map(r=>[r[0],r]));
  return{runs:sm(t7,p=>S(p,'ipl','runs')),wk:sm(bo,p=>S(p,'ipl','bw')),bpb:rBd?rB/rBd:null,econ:wB?wR/wB*6:null,six:sm(M.xi,p=>S(p,'rec','s6')),vr:sm(M.xi,p=>H.get(p.g)?H.get(p.g)[2]:0),vw:sm(M.xi,p=>H.get(p.g)?H.get(p.g)[6]:0)}}
-function xlSWOT(k,vk,MM){const M=MM[k],T=APX.t[vk],H=T.home,all=Object.values(APX.t).map(t=>t.home),mn=f=>all.reduce((a,h)=>a+h[f],0)/all.length,fit=xlFitF(vk),xi=M.xi,bo=xi.filter(p=>p.bowls),g=XLG(vk),
+const xlLB=p=>{const b=xlBat(p,'ipl');if(b&&b.balls>=200)return ` (${xlF(b.runs)} IPL runs)`;const a=xlBat(p,'all');return a&&a.balls>=200?` (${xlF(a.runs)} T20 runs)`:''},
+ xlLW=p=>{const b=xlBowl(p,'ipl');if(b&&b.w>=10)return ` (${b.w} IPL wickets)`;const a=xlBowl(p,'all');return a&&a.w>=10?` (${a.w} T20 wickets)`:''},
+ xlLead=(a,f)=>a.length?a[0].n+f(a[0])+(a[1]?' and '+a[1].n:''):'';
+function xlSWOT(k,vk,MM){const M=MM[k],T=APX.t[vk],H=T.home,all=Object.values(APX.t).map(t=>t.home),mn=f=>all.reduce((a,h)=>a+h[f],0)/all.length,fit=xlFitF(vk),xi=M.xi,bo=xi.filter(p=>p.bowls),g=XLG(vk),hm=vk===k?'their home ground '+g:g,
   top=(a,f)=>a.slice().sort((x,y)=>f(y)-f(x)),R=f=>M['r_'+f],S=[],W=[],O=[],TH=[],add=(L,z,h,t)=>L.push({z,h,t}),K=xlKeyNums(M,vk);
  const best=top(xi,p=>p.v),bats=top(xi.slice(0,7).filter(p=>p.cat!=='bowl'),p=>p.v*p.sb),pace=top(bo.filter(p=>p.ty!=='Spin'),p=>p.v*(1-p.sb)),spin=top(bo.filter(p=>p.ty==='Spin'),p=>p.v*(1-p.sb)),
-  dB=top(bo.filter(p=>p.wr==='Death bowler'),p=>p.v),opn=xi.slice(0,3).filter(p=>p&&p.cat!=='bowl'),
+  dB=top(bo.filter(p=>p.wr==='Death bowler'),p=>p.v),opn=xi.slice(0,3).filter(p=>p&&p.cat!=='bowl'),pph=top(xi.slice(0,4).filter(p=>p&&p.cat!=='bowl'),p=>{const b=xlBat(p,'rec')||xlBat(p,'all');return b?b.sr:0}),
   hot=top(xi.filter(p=>p.has),p=>p.vr-.4*p.v),cold=top(xi.filter(p=>p.has&&p.v>.5),p=>p.v-p.vr*1.4),fitU=top(xi.filter(p=>p.g>=0&&xlVenueLine(p,vk)),fit),fitD=fitU.slice().reverse(),
-  VN=a=>xlJ(a,p=>{const l=xlVenueLine(p,vk);return l?`${p.n} ${l} at ${g}`:''}),BT=a=>xlJ(a,xlBatTxt),BW=a=>xlJ(a,xlBowlTxt),RC=a=>xlJ(a,xlRecTxt),
-  OPB=a=>xlJ(a,p=>{const b=xlBat(p,'rec')||xlBat(p,'all');return b?`${p.n} SR ${xlD(b.sr,0)}, a boundary every ${xlD(b.bpb)} balls`:''}),
-  expT=top(xi,p=>p.m)[0];
- /* metric: strong, solid, weak, middling headline; evidence */
- const D={str:[best[0]&&R('str')===1?'Strongest XI on paper':'Star-studded XI','Well-rounded XI','Short on match-winners','Quality is middle of the pack',`The top seven have ${xlF(K.runs)} IPL runs and the attack ${xlF(K.wk)} IPL wickets.`],
-  bat:['Batting firepower','Solid batting core','Batting lacks punch','Batting is middle of the pack',BT(bats)],
-  pace:['Pace battery','Useful seam options','Light pace attack','Pace attack is ordinary',pace.length?BW(pace):'No front-line seamer in the best XI.'],
-  spin:['Spin web','Spin covered','Spin is a soft spot','Spin is ordinary',spin.length?BW(spin):'No front-line spinner in the best XI.'],
-  death:['Death overs covered','Death bowling options','Death bowling worry','Death bowling is ordinary',dB.length?BW(dB):'No bowler in the XI profiles as a death specialist; '+(BW(pace.slice(0,1))||'seamers will share it')+'.'],
-  ppb:['Powerplay punch','Steady starts','Slow starters','Starts are ordinary',OPB(opn)],
-  form:['In form','Form holding up','Form is a worry','Form is mixed',RC(hot),RC(cold)],
-  depth:['Bench depth','Cover in most roles','Thin bench','Bench is ordinary',RC(M.bench.slice(0,3))||xlNames(M.bench,3)],
-  fit:[`Built for ${g}`,`Comfortable at ${g}`,`Poor fit for ${g}`,`Mixed record at ${g}`,VN(fitU)||'Few venue records yet.',VN(fitD)||'Few venue records yet.'],
-  exp:['Big-match experience','Experienced core','Inexperienced XI','Experience is average',`The XI has ${xlF(M.exp)} T20s between them${expT?`; ${expT.n} alone has ${xlF(expT.m)}`:''}.`]};
- const used=new Set();Object.entries(D).forEach(([f,d])=>{const r=R(f);if(r<=4){used.add(f);add(S,5-r+(f==='str'?1.2:f==='fit'?.5:0),d[0],d[4])}else if(r>=7){used.add(f);add(W,r-6+(f==='str'?1.2:0),d[2],d[5]||d[4])}});
- if(M.lh>=3)add(S,1.2,`Left-right mix: ${M.lh} left-handers in the top seven`,xlNames(xi.slice(0,7).filter(p=>p.hand==='Left'),3)+' keep bowlers changing their lines.');if(M.lh===0)add(W,2,'No left-hander in the top seven','Easy for bowlers to settle on one line.');
- if(M.S.bo>=7)add(S,1.5,`${M.S.bo} bowling options`,'Plenty of overs to share if one bowler has an off day.');if(M.S.bo<=5)add(W,2,`Only ${M.S.bo} bowling options`,'One expensive bowler leaves no spare overs.');
- const osT=top(xi.filter(p=>p.os),p=>p.v);if(R('osd')>=8)add(W,1.4,'Leans on overseas stars',`${xlNames(osT,3)} carry ${Math.round(M.osd*100)}% of the XI’s value.`);if(R('osd')<=2)add(S,1,'Strong Indian core',`${xlNames(top(xi.filter(p=>!p.os),p=>p.v),3)} lead an XI where Indian players carry ${Math.round((1-M.osd)*100)}% of the value.`);
- if(M.cont>=8)add(S,1.1,`Settled core: ${M.cont} of the XI were regulars in 2026`,'Roles and partnerships are already in place.');if(M.cont<=3)add(W,1.1,`New-look XI: ${M.cont} regulars from 2026`,'Roles and partnerships will need time to settle.');
- if(M.nod>=5)add(W,1,`${M.nod} squad players with no T20 data`,'An unknown share of the squad.');
- const fill=(L,good)=>Object.keys(D).filter(f=>!used.has(f)).sort((a,b)=>good?R(a)-R(b):R(b)-R(a)).forEach(f=>{if(L.length>=5)return;used.add(f);const d=D[f];add(L,.1,good?d[1]:d[3],good?d[4]:(d[5]||d[4]))});
+  sp=apSpinOf(vk),spinG=sp>=.43,paceG=sp<=.36,dthG=H.dth>=mn('dth')*1.02,ppG=H.pp>=mn('pp')*1.02,bigG=H.f>=mn('f')+5,expT=top(xi,p=>p.m)[0],N=xlNames;
+ const D={
+  str:['A star-studded XI','A well-rounded XI','Short on match-winners','Quality is middle of the pack',`${N(best,3)} give them more match-winners than most sides.`,`Fewer proven match-winners than the top sides; ${N(best,2)} have to carry a lot.`],
+  bat:['Batting is a big strength','The batting is solid','Batting lacks punch','The batting is average',`${xlLead(bats,xlLB)} lead a top seven that scores quickly and bats deep${bigG?`, ideal for a high-scoring ground like ${g}`:''}.`,`Beyond ${xlLead(bats,xlLB)}, the top seven may not post big totals${bigG?` on a ground like ${g} where par scores are high`:''}.`],
+  pace:['A strong pace attack','Decent seam options','The pace attack is weak','Pace bowling is average',`${xlLead(pace,xlLW)} can do damage with the new ball${paceG?` and ${g} helps the seamers`:''}.`,pace.length?`${xlLead(pace,xlLW)} carry the seam load with little proven back-up${paceG?`, a problem at a seam-friendly ground like ${g}`:''}.`:'No front-line seamer in the best XI.'],
+  spin:['A strong spin attack','Spin is covered','Spin is a weakness','Spin is average',`${xlLead(spin,xlLW)} can control the middle overs${spinG?` and ${hm} suits spin`:''}.`,spin.length?`${xlLead(spin,xlLW)} ${spin.length>1?'are the only spin options':'is the only spin option'}${spinG?`, at a ground where spin does a lot of the work`:''}.`:'No front-line spinner in the best XI.'],
+  death:['Death bowling is a strength','Death overs are covered','Death bowling is a worry','Death bowling is average',`${xlLead(dB.length?dB:pace,xlLW)} can close out the last four overs${dthG?`, which matters at ${hm} where the death overs are expensive`:''}.`,dB.length?`Only ${xlLead(dB,xlLW)} ${dB.length>1?'are':'is a'} proven at the death${dthG?`, and the last overs go for plenty at ${hm}`:''}.`:`No specialist death bowler, so overs 17 to 20 could leak runs${dthG?` at ${hm}`:''}.`],
+  ppb:['Powerplay hitters are a strength','Openers start well','Powerplay hitting is a weakness','Starts are average',`${N(pph,2)} can take the attack to the new ball${ppG?` at ${hm}, where the powerplay scores fast`:''}.`,`The openers ${N(opn,2)} tend to start slowly${ppG?` at a ground where the powerplay goes big`:''}.`],
+  form:['Key players are in form','Form is steady','Key players are out of form','Form is mixed',`${N(hot,2)} come in at their best.`,`${N(cold,2)} have gone off the boil lately.`],
+  depth:['Strong bench','Cover in most roles','Thin bench','The bench is average',`${N(M.bench,2)} on the bench could start for most sides.`,`Little quality cover: after the XI, ${N(M.bench,2)} are the best options.`],
+  fit:[`Built for ${g}`,`Comfortable at ${g}`,`Poor fit for ${g}`,`Mixed record at ${g}`,fitU.length?`${N(fitU,2)} have done well at ${g} before.`:`The XI's style suits ${g}.`,fitD.length?`${N(fitD.filter(p=>fit(p)<0).slice(0,2).length?fitD.filter(p=>fit(p)<0):fitD,2)} have struggled at ${g} and similar grounds.`:`Few of the XI have played much at ${g}.`],
+  exp:['Big-match experience','An experienced core','An inexperienced XI','Experience is average',`A seasoned XI${expT?`; ${expT.n} alone has played ${xlF(expT.m)} T20s`:''}.`,'A young XI with little big-match experience.']};
+ const used=new Set();Object.entries(D).forEach(([f,d])=>{const r=R(f);if(r<=4){used.add(f);add(S,5-r+(f==='str'?1.2:f==='fit'?.5:0),d[0],d[4])}else if(r>=7){used.add(f);add(W,r-6+(f==='str'?1.2:0),d[2],d[5])}});
+ if(M.S.bo>=6)add(S,1.6,`${M.S.bo} bowling options`,'Plenty of overs to share if one bowler has an off day.');if(M.S.bo<=5)add(W,2.2,`Only ${M.S.bo} bowling options`,'One expensive bowler leaves the captain with no spare overs.');
+ if(M.lh>=3)add(S,1.2,`${M.lh} left-handers in the top seven`,`${N(xi.slice(0,7).filter(p=>p.hand==='Left'),3)} keep the bowlers changing their lines.`);if(M.lh===0)add(W,2,'No left-hander in the top seven','Bowlers can settle on one line all innings.');if(M.lh===1)add(W,.6,'Only one left-hander in the top seven',`${N(xi.slice(0,7).filter(p=>p.hand==='Left'),1)} is the only left-hander, so bowlers rarely have to change their line.`);
+ const osT=top(xi.filter(p=>p.os),p=>p.v);if(R('osd')>=8)add(W,1.4,'Leans on overseas stars',`Much of the XI's value comes from ${N(osT,3)}.`);if(R('osd')<=2)add(S,1,'A strong Indian core',`${N(top(xi.filter(p=>!p.os),p=>p.v),3)} lead the side, so overseas availability matters less.`);
+ if(M.cont>=8)add(S,1.1,'A settled core','Most of this XI played together last season, so roles are already set.');if(M.cont<=3)add(W,1.1,'A new-look XI','Few of the XI were regulars together last season, so roles need time to settle.');
+ const fill=(L,good)=>Object.keys(D).filter(f=>!used.has(f)).sort((a,b)=>good?R(a)-R(b):R(b)-R(a)).forEach(f=>{if(L.length>=5)return;used.add(f);const d=D[f];add(L,.1,good?d[1]:d[3],good?d[4]:d[5])});
  fill(S,true);fill(W,false);
  /* opportunities */
- const sp=apSpinOf(vk),ins=apInsights(H,mn,vk);
- if(sp>=.43&&R('spin')<=5)add(O,3,`${g} suits their spinners`,`Spin bowls about ${Math.round(sp*100)}% of the overs here. ${BW(spin)}.`);
- if(sp<=.36&&R('pace')<=5)add(O,3,`${g} rewards their seamers`,`Pace takes a wicket every ${xlD(100/H.pace[2],0)} balls here. ${BW(pace)}.`);
- if(H.f>=mn('f')+5&&R('bat')<=5)add(O,2.5,'A high-scoring ground for their batters',`First innings average ${H.f.toFixed(0)} at ${g}. ${BT(bats.slice(0,1))}.`);
- if(H.dth>=mn('dth')*1.03&&R('death')<=4)add(O,2,'Death overs decide games here',`Overs 16 to 20 go for ${H.dth.toFixed(1)} an over. ${BW(dB.length?dB:pace)}.`);
- if(M.imp)add(O,2.2,`Impact sub: ${M.imp.n}`,(M.imp.bowls?xlBowlTxt(M.imp):xlBatTxt(M.imp))||xlRecTxt(M.imp)||`${M.imp.bowls?'An extra bowling option':'Extra batting depth'} on demand.`);
- const yng=top(XLD.T[k].filter(p=>p.age&&p.age<=23&&p.has&&p.vr>.25),p=>p.vr);if(yng.length)add(O,2,`Rising stars: ${xlNames(yng,2)}`,`Aged ${yng.slice(0,2).map(p=>p.age).join(' and ')}. ${RC(yng)}.`);
- const hidden=top(M.bench.filter(p=>p.g>=0&&xlVenueLine(p,vk)),fit).filter(p=>fit(p)>.6);if(hidden.length)add(O,1.8,`Horses for courses: ${xlNames(hidden,2)}`,VN(hidden)+'.');
- const vf=Object.keys(APT).map(v=>[v,xlScore(k,v,...Object.values(xlAuto(k,v))).tot]).sort((a,b)=>b[1]-a[1]);add(O,1.4,`Best suited to ${XLG(vf[0][0])}`,`Their best XI scores ${vf[0][1]}/100 there, the highest of the ten IPL grounds.`);
- ins.slice(0,2).forEach((x,i)=>{const t=x.txt.split(':').slice(1).join(':').trim();add(O,1.1-i*.2,`Ground note: ${x.txt.split(':')[0]}`,t.charAt(0).toUpperCase()+t.slice(1))});
+ if(spinG&&R('spin')<=5)add(O,3,`${g} suits their spinners`,`Spin does a lot of the work here, and ${N(spin,2)} can exploit it.`);
+ if(paceG&&R('pace')<=5)add(O,3,`${g} rewards their seamers`,`Pace takes wickets here, good news for ${N(pace,2)}.`);
+ if(bigG&&R('bat')<=5)add(O,2.5,'A batting-friendly ground for a batting side',`Big totals are normal at ${g}, which suits ${N(bats,2)}.`);
+ if(dthG&&R('death')<=4)add(O,2,'Death overs decide games here',`Their death bowlers ${N(dB.length?dB:pace,2)} can win the close finishes.`);
+ if(M.imp)add(O,2.2,`Impact sub: ${M.imp.n}`,M.imp.bowls?'An extra bowler they can bring in when the pitch helps the bowlers.':'An extra batter they can bring in for a chase or a collapse.');
+ const yng=top(XLD.T[k].filter(p=>p.age&&p.age<=23&&p.has&&p.vr>.25),p=>p.vr);if(yng.length)add(O,2,`Young talent: ${N(yng,2)}`,`Aged ${yng.slice(0,2).map(p=>p.age).join(' and ')}, and in good recent form.`);
+ const hidden=top(M.bench.filter(p=>p.g>=0&&xlVenueLine(p,vk)),fit).filter(p=>fit(p)>.6);if(hidden.length)add(O,1.8,`Horses for courses: ${N(hidden,2)}`,`${hidden.length>1?'Bench players':'A bench player'} with a good record at ${g}, worth a look for this game.`);
+ const vf=Object.keys(APT).map(v=>[v,xlScore(k,v,...Object.values(xlAuto(k,v))).tot]).sort((a,b)=>b[1]-a[1]);add(O,1.4,`Best suited to ${XLG(vf[0][0])}`,`Of the ten IPL grounds, this squad fits ${XLG(vf[0][0])} best.`);
+ const ins=apInsights(H,mn,vk);ins.slice(0,1).forEach(x=>{const t=x.txt.split(':').slice(1).join(':').trim().replace(/\s*\([^)]*\)/g,'');add(O,1,`Ground note: ${x.txt.split(':')[0]}`,t.charAt(0).toUpperCase()+t.slice(1))});
  /* threats */
- const rv=Object.values(MM).filter(x=>x.k!==k).sort((a,b)=>b.tot-a.tot);add(TH,rv[0].tot>M.tot?2.6:1.2,`${APT[rv[0].k][1]} set the bar`,`Their best XI scores ${rv[0].tot}/100 at ${g}${rv[0].tot>M.tot?`, ${rv[0].tot-M.tot} more than this XI`:''}. ${(q=>q?(q.sb>=.5?xlBatTxt(q):xlBowlTxt(q))||xlRecTxt(q):'')(top(rv[0].xi,p=>p.v)[0])}.`);
- const trap=fitD.filter(p=>fit(p)<-.4);if(trap.length)add(TH,2.2,`Venue trap: ${xlNames(trap,2)}`,VN(trap)+'.');
- if(sp>=.43&&R('spin')>=6)add(TH,2.4,`${g} favours spin, their weaker suit`,`Spin bowls about ${Math.round(sp*100)}% of the overs here. ${spin.length?BW(spin):'No front-line spinner in the XI'}.`);
- if(sp<=.36&&R('pace')>=6)add(TH,2.4,`${g} favours pace, their weaker suit`,`${pace.length?BW(pace):'Few front-line seamers'}.`);
- const old=xi.filter(p=>p.age>=35);if(old.length)add(TH,1.6,`Age profile: ${xlNames(old,2)} ${old.length>1?'are':'is'} 35+`,'Workload and fitness over a long season.');
- if(cold.length&&cold[0].v-cold[0].vr*1.4>.6)add(TH,1.8,`Form dip: ${xlNames(cold,2)}`,RC(cold)+'.');
- const star=best[0],like=star&&XLD.T[k].filter(p=>p!==star&&p.cat===star.cat&&(star.cat!=='bowl'||p.ty===star.ty)).sort((a,b)=>b.v-a.v)[0];if(star&&(!like||like.v<star.v*.35))add(TH,1.7,`Single point of failure: ${star.n}`,`${(star.sb>=.5?xlBatTxt(star):xlBowlTxt(star))||star.n+' is the key player'}. No like-for-like cover${like?` (next best ${like.n})`:''}.`);
- const wk=['pace','spin','death','bat'].filter(f=>R(f)>=6).sort((a,b)=>R(b)-R(a))[0];if(wk){const lb={pace:'pace',spin:'spin',death:'death bowling',bat:'batting'}[wk],bT=Object.values(MM).sort((a,b)=>a['r_'+wk]-b['r_'+wk])[0],bx=bT.xi.filter(p=>p.bowls),pk=wk==='bat'?top(bT.xi.slice(0,7),p=>p.v*p.sb):wk==='spin'?top(bx.filter(p=>p.ty==='Spin'),p=>p.v):top(bx.filter(p=>p.ty!=='Spin'),p=>p.v);
-  add(TH,1.9,`Out-gunned in ${lb} by ${bT.k}`,`${wk==='bat'?BT(pk.slice(0,1)):BW(pk.slice(0,1))}.`)}
- if(H.dth>=mn('dth')*1.02&&R('death')>=6)add(TH,2,'Death overs are expensive here',`Overs 16 to 20 go for ${H.dth.toFixed(1)} an over at ${g}. ${dB.length?BW(dB):'No specialist death bowler in the XI'}.`);
- if(M.kp<=1)add(TH,1.5,'Keeper cover','Only one keeper with T20 data in the squad.');
- const unk=xi.filter(p=>!p.has);if(unk.length)add(TH,1.4,`Unproven picks: ${xlNames(unk,2)}`,'In the best XI without T20 data to back them.');
- if(R('osd')>=6)add(TH,1.2,'Overseas availability',`${xlNames(osT,2)} are central to the XI; injuries or late arrivals hit hard.`);
- if(H.ch>=mn('ch')+4&&R('bowl')>=6)add(TH,1.3,`Chasing ground (${H.ch}% chase wins)`,'Defending totals with this attack is hard here.');
- if(H.ch<=mn('ch')-4&&R('bat')>=6)add(TH,1.3,`Defending ground (${100-H.ch}% wins batting first)`,'Setting big totals needs more batting power.');
+ const rv=Object.values(MM).filter(x=>x.k!==k).sort((a,b)=>b.tot-a.tot);add(TH,rv[0].tot>M.tot?2.6:1.2,`${APT[rv[0].k][1]} set the bar`,`${N(top(rv[0].xi,p=>p.v),2)} make them the side to beat at ${g}.`);
+ const trap=fitD.filter(p=>fit(p)<-.4);if(trap.length)add(TH,2.2,`Venue trap: ${N(trap,2)}`,`${trap.length>1?'Both have':'Has'} struggled at ${g} and similar grounds.`);
+ if(spinG&&R('spin')>=6)add(TH,2.4,`${g} favours spin, their weaker suit`,spin.length?`Spin bowls a lot here and ${N(spin,2)} will need support.`:'Spin bowls a lot here and they have no front-line spinner.');
+ if(paceG&&R('pace')>=6)add(TH,2.4,`${g} favours pace, their weaker suit`,'Seamers do the damage here and their pace attack is not the strongest.');
+ if(dthG&&R('death')>=6)add(TH,2,`Expensive death overs at ${g}`,'The last four overs go for plenty here and their death bowling is a worry.');
+ const old=xi.filter(p=>p.age>=35);if(old.length)add(TH,1.6,'An ageing core',`${N(old,2)} ${old.length>1?'are':'is'} 35 or older; workload over a long season is a risk.`);
+ if(cold.length&&cold[0].v-cold[0].vr*1.4>.6)add(TH,1.8,`Form dip: ${N(cold,2)}`,'They need to rediscover their best quickly.');
+ const star=best[0],like=star&&XLD.T[k].filter(p=>p!==star&&p.cat===star.cat&&(star.cat!=='bowl'||p.ty===star.ty)).sort((a,b)=>b.v-a.v)[0];if(star&&(!like||like.v<star.v*.35))add(TH,1.7,`Too much on ${star.n}`,'No like-for-like replacement if injured or out of form.');
+ const wk=['pace','spin','death','bat'].filter(f=>R(f)>=6).sort((a,b)=>R(b)-R(a))[0];if(wk){const lb={pace:'pace bowling',spin:'spin bowling',death:'death bowling',bat:'batting'}[wk],bT=Object.values(MM).sort((a,b)=>a['r_'+wk]-b['r_'+wk])[0];add(TH,1.9,`Out-gunned in ${lb}`,`${APT[bT.k][1]} are much stronger here.`)}
+ if(M.kp<=1)add(TH,1.5,'Keeper cover','Only one proven wicketkeeper in the squad.');
+ const unk=xi.filter(p=>!p.has);if(unk.length)add(TH,1.4,`Unproven picks: ${N(unk,2)}`,'In the best XI with little T20 cricket behind them.');
+ if(R('osd')>=6)add(TH,1.2,'Overseas availability',`${N(osT,2)} are central to the plan; injuries or late arrivals would hurt.`);
+ if(H.ch>=mn('ch')+4&&R('bowl')>=6)add(TH,1.3,'Hard to defend here',`Chasing sides usually win at ${g}, and their attack may struggle to defend totals.`);
+ if(H.ch<=mn('ch')-4&&R('bat')>=6)add(TH,1.3,'Hard to chase here',`Teams batting first usually win at ${g}, which asks a lot of their batting.`);
  const fin=L=>{const seen=new Set();return L.filter(x=>x.t).sort((a,b)=>b.z-a.z).filter(x=>!seen.has(x.h)&&seen.add(x.h)).slice(0,6)};
- const o=fin(O),t=fin(TH);[['Squad depth',RC(M.bench.slice(0,2))+'.'],['Impact flexibility','Twelve players can shape each game.']].forEach(x=>{if(o.length<5)o.push({h:x[0],t:x[1]})});[['Long season','Injuries to key players test the depth.'],['Rivals adapt','Opponents will plan for their best players.']].forEach(x=>{if(t.length<5)t.push({h:x[0],t:x[1]})});
+ const o=fin(O),t=fin(TH);[['Squad depth',`${N(M.bench,2)} give options when form dips.`],['Impact flexibility','Twelve players can shape each game.']].forEach(x=>{if(o.length<5)o.push({h:x[0],t:x[1]})});[['Long season','Injuries to key players will test the depth.'],['Rivals adapt','Opponents will plan for their best players.']].forEach(x=>{if(t.length<5)t.push({h:x[0],t:x[1]})});
  return{S:fin(S),W:fin(W),O:o,T:t,vf,K}}
+/* Squad DNA reading: one plain point per radar axis */
+function xlDNA(k,vk,MM){const M=MM[k],R=f=>M['r_'+f],lv=r=>r<=3?2:r<=7?1:0,top=(a,f)=>a.slice().sort((x,y)=>f(y)-f(x)),xi=M.xi,N=xlNames,g=XLG(vk),
+  bats=top(xi.slice(0,7).filter(p=>p.cat!=='bowl'),p=>p.v*p.sb),bo=top(xi.filter(p=>p.bowls),p=>p.v*(1-p.sb)),hot=top(xi.filter(p=>p.has),p=>p.vr-.4*p.v),cold=top(xi.filter(p=>p.has&&p.v>.5),p=>p.v-p.vr*1.4),fit=xlFitF(vk),fu=top(xi.filter(p=>p.g>=0&&xlVenueLine(p,vk)),fit),bal=M.S.s.bal;
+ const L=[['Batting',lv(R('bat')),[`One of the best batting units, led by ${N(bats,2)}.`,`A solid batting group around ${N(bats,2)}, without being the best.`,`Batting is the weak link; a lot rests on ${N(bats,1)}.`]],
+  ['Bowling',lv(R('bowl')),[`A top-class attack: ${N(bo,3)}.`,`A decent attack led by ${N(bo,2)}.`,`The bowling is the weak link beyond ${N(bo,1)}.`]],
+  ['Form',lv(R('form')),[`In-form squad: ${N(hot,2)} are flying.`,`Form is mixed; ${N(hot,1)} is the one in top form.`,`Form is a concern, with ${N(cold,2)} below their best.`]],
+  ['Depth',lv(R('depth')),[`A deep squad: ${N(M.bench,2)} wait on the bench.`,`Reasonable cover, with ${N(M.bench,1)} the best of the reserves.`,`A thin bench; injuries to key players would hurt.`]],
+  ['Balance',bal>=90?2:bal>=75?1:0,[`Very well balanced: keeper, ${M.S.bo} bowling options and both pace and spin.`,`Fairly balanced, with ${M.S.bo} bowling options.`,`Unbalanced: the XI has gaps in its make-up.`]],
+  ['Venue fit',lv(R('fit')),[`Made for ${g}: ${fu.length?N(fu,2)+' have strong records here':'the style suits the ground'}.`,`A fair fit for ${g}.`,`Not a natural fit for ${g}; the side will have to adapt.`]]];
+ return L.map(([h,l,t])=>({h,l,t:t[2-l]}))}
 function xlRadar(k,MM){const ax=[['Batting','bat'],['Bowling','bowl'],['Form','form'],['Depth','depth'],['Balance',null],['Venue fit','fit']],M=MM[k],N=ax.length,cx=150,cy=135,R=100,
  vals=ax.map(([,f])=>f?(11-M['r_'+f])/10:M.S.s.bal/100),avg=ax.map(()=>.55),pt=(i,r)=>[cx+R*r*Math.sin(2*Math.PI*i/N),cy-R*r*Math.cos(2*Math.PI*i/N)],poly=a=>a.map((r,i)=>pt(i,r).map(x=>x.toFixed(1)).join(',')).join(' ');
  return `<svg viewBox="0 0 300 270" class="xl-radar" role="img" aria-label="Squad DNA radar">${[.25,.5,.75,1].map(r=>`<polygon points="${poly(Array(N).fill(r))}" fill="none" stroke="var(--line)" stroke-width="1"/>`).join('')}
@@ -3220,12 +3228,12 @@ function xlWar(k,vk){const MM=xlMetrics(vk),M=MM[k],W=xlSWOT(k,vk,MM),G=xlGrade(
  return `<div class="xl-war" id="xl-war" style="--tc:${XLC(k)}">
  <div class="xl-vd"><div class="xl-vt"><small>War Room · ${esc(APT[k][1])} at ${esc(XLG(vk))}</small><h4>${esc(verdict)}</h4><p>Best XI score ${M.tot}/100 and a ${M.S.win}% win chance against an average IPL XI. Ground: first innings ${H.f.toFixed(0)}, spin share about ${Math.round(sp*100)}%, chasing sides win ${H.ch}%.</p></div>${xlRing(M.tot,G[1],104)}</div>
  <div class="xl-keys">${keys.map(x=>`<div><b>${x[0]}<em>${x[1]}</em></b><span>${x[2]}</span><small>${esc(x[3])}</small></div>`).join('')}</div>
- <div class="xl-wg"><div class="xl-dna"><h5>Squad DNA <em>league rank turned into a 0 to 1 scale; dashed = league middle</em></h5>${xlRadar(k,MM)}</div>
+ <div class="xl-wg"><div class="xl-dna"><h5>Squad DNA <em>against the other nine squads; dashed = league middle</em></h5>${xlRadar(k,MM)}<ul class="xl-dr">${xlDNA(k,vk,MM).map(d=>`<li class="l${d.l}"><b>${esc(d.h)}</b><span>${esc(d.t)}</span></li>`).join('')}</ul></div>
  <div class="xl-bxi"><h5>Best XI for ${esc(XLG(vk))}</h5><ol>${M.xi.map(p=>`<li><b>${esc(p.n)}</b>${p.wk?' 🧤':''}${p.os?' ✈︎':''}<small>${esc(xlTag(p))}</small>${xlRt(p)}</li>`).join('')}</ol>${M.imp?`<p class="xl-ip">⚡ Impact: <b>${esc(M.imp.n)}</b> <small>${esc(xlTag(M.imp))}</small></p>`:''}<button class="xl-go" data-xla="use">Open this XI in the builder →</button></div></div>
  <div class="xl-swot">${Q.map(([L,t,c,a])=>`<div class="xl-q" style="--q:${c}"><span class="xl-ql">${L}</span><h5>${t}</h5><ol>${a.map(x=>`<li><b>${esc(x.h)}</b><small>${esc(x.t)}</small></li>`).join('')}</ol></div>`).join('')}</div>
  <div class="xl-vf"><h5>Will the squad suit the venues? <em>best XI score at each IPL ground</em></h5>${W.vf.map(([v,s])=>`<div class="xl-vr${v===vk?' me':''}${v===k?' home':''}"><span>${esc(XLG(v))}${v===k?' <i>home</i>':''}</span><i><u style="width:${Math.round(20+80*(s-vmin)/Math.max(1,vmax-vmin))}%"></u></i><b>${s}</b></div>`).join('')}</div>
  <div class="xl-lg"><h5>League table at ${esc(XLG(vk))} <em>best XI score of every squad</em></h5>${Object.values(MM).sort((a,b)=>b.tot-a.tot).map((x,i)=>`<button class="xl-lr${x.k===k?' me':''}" data-xlt="${x.k}" style="--tc:${XLC(x.k)}"><span>${i+1}</span><b>${x.k}</b><i><u style="width:${x.tot}%"></u></i><em>${x.tot}</em></button>`).join('')}</div>
- <div class="xl-act"><button data-xla="pngw">⬇ Download 3 Instagram images</button><button data-xla="link">🔗 Copy link</button></div>
+ <div class="xl-act"><button data-xla="pngw">⬇ Download all 4 Instagram images (zip)</button><button data-xla="link">🔗 Copy link</button></div>
  <p class="note">Rankings compare the best XI each squad can field at the chosen ground, built the same way for all ten (keeper, six batters and all-rounders, four bowlers with the ground’s pace and spin mix, up to four overseas). Values are wins above replacement from Cricsheet ball-by-ball data; ground fit uses the planner’s venue model. Change the venue to see how the picture shifts.</p></div>`}
 /* ---------- share images (1080 × 1350, Instagram portrait) ---------- */
 function xlCanvas(){const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d'),cs=getComputedStyle(document.documentElement),fd=(cs.getPropertyValue('--fd')||'sans-serif').trim(),fb=(cs.getPropertyValue('--fb')||'sans-serif').trim();
@@ -3248,7 +3256,17 @@ function xlHead(x,fd,fb,k,vk,tag){const tc=XLC(k);x.fillStyle=tc;x.fillRect(0,0,
 function xlBox(x,fd,fb,X,Y,w,h,L,title,col,items){x.fillStyle='rgba(255,255,255,.06)';x.fillRect(X,Y,w,h);x.fillStyle=col;x.fillRect(X,Y,w,8);x.save();x.globalAlpha=.16;x.font=`170px ${fd}`;x.textAlign='right';x.fillText(L,X+w-20,Y+170);x.restore();
  x.fillStyle=col;x.font=`700 30px ${fb}`;x.fillText(title,X+28,Y+58);let y=Y+108;for(const it of items){if(y>Y+h-40)break;x.fillStyle=col;x.fillRect(X+28,y-16,10,10);x.fillStyle='#fff';x.font=`700 27px ${fb}`;const n=xlWrap(x,it.h,X+52,y,w-80,32,2);y+=n*32+2;
   x.fillStyle='rgba(255,255,255,.68)';x.font=`500 21px ${fb}`;const m=xlWrap(x,it.t,X+52,y,w-80,27,y+54>Y+h-20?1:2);y+=m*27+22}}
+function xlRadarC(x,fb,k,MM,cx,cy,R){const ax=[['BATTING','bat'],['BOWLING','bowl'],['FORM','form'],['DEPTH','depth'],['BALANCE',null],['VENUE FIT','fit']],M=MM[k],N=6,v=ax.map(([,f])=>f?(11-M['r_'+f])/10:M.S.s.bal/100),pt=(i,r)=>[cx+R*r*Math.sin(2*Math.PI*i/N),cy-R*r*Math.cos(2*Math.PI*i/N)],path=a=>{x.beginPath();a.forEach((r,i)=>{const[p,q]=pt(i,r);i?x.lineTo(p,q):x.moveTo(p,q)});x.closePath()};
+ x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=2;[.25,.5,.75,1].forEach(r=>{path(Array(N).fill(r));x.stroke()});ax.forEach((a,i)=>{const[p,q]=pt(i,1);x.beginPath();x.moveTo(cx,cy);x.lineTo(p,q);x.stroke();const[lx,ly]=pt(i,1.17);x.fillStyle='rgba(255,255,255,.85)';x.font=`700 24px ${fb}`;x.textAlign='center';x.fillText(a[0],lx,ly+8)});x.textAlign='left';
+ x.setLineDash([8,8]);x.strokeStyle='rgba(255,255,255,.45)';path(Array(N).fill(.55));x.stroke();x.setLineDash([]);path(v);x.fillStyle=XLC(k)+'99';x.fill();x.strokeStyle='#F2B705';x.lineWidth=4;x.stroke();v.forEach((r,i)=>{const[p,q]=pt(i,r);x.beginPath();x.arc(p,q,8,0,Math.PI*2);x.fillStyle='#F2B705';x.fill()})}
+const XLCRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function xlZip(files){const enc=new TextEncoder(),out=[],cen=[];let off=0;const u16=v=>[v&255,v>>8&255],u32=v=>[v&255,v>>8&255,v>>16&255,v>>>24&255];
+ for(const f of files){const nm=enc.encode(f.n),d=f.d;let c=0xFFFFFFFF;for(let i=0;i<d.length;i++)c=XLCRC[(c^d[i])&255]^(c>>>8);c=(c^0xFFFFFFFF)>>>0;
+  const h=new Uint8Array([...u32(0x04034b50),...u16(20),...u16(0),...u16(0),...u16(0),...u16(0x21),...u32(c),...u32(d.length),...u32(d.length),...u16(nm.length),...u16(0)]);out.push(h,nm,d);
+  cen.push(new Uint8Array([...u32(0x02014b50),...u16(20),...u16(20),...u16(0),...u16(0),...u16(0),...u16(0x21),...u32(c),...u32(d.length),...u32(d.length),...u16(nm.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),nm);off+=h.length+nm.length+d.length}
+ const cs=cen.reduce((a,b)=>a+b.length,0),end=new Uint8Array([...u32(0x06054b50),...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(cs),...u32(off),...u16(0)]);return new Blob([...out,...cen,end],{type:'application/zip'})}
 async function xlPNGW(k,vk){try{await document.fonts.ready}catch(e){}const MM=xlMetrics(vk),M=MM[k],W=xlSWOT(k,vk,MM),files=[];
+ {const{c,x,fd,fb}=xlCanvas();xlHead(x,fd,fb,k,vk,'SQUAD DNA');xlRadarC(x,fb,k,MM,540,505,230);const dn=xlDNA(k,vk,MM),col=['#E5383B','#F2B705','#1F9D6B'];let y=850;dn.forEach(d=>{x.fillStyle=col[d.l];x.fillRect(60,y-20,12,12);x.font=`700 25px ${fb}`;x.fillText(d.h.toUpperCase(),84,y-8);x.fillStyle='#fff';x.font=`500 23px ${fb}`;const n=xlWrap(x,d.t,270,y-8,750,28,2);y+=Math.max(1,n)*28+14});xlFoot(x,fb);files.push([c,`${k}-${vk}-0-squad-dna.png`])}
  {const{c,x,fd,fb}=xlCanvas();xlHead(x,fd,fb,k,vk,'STRENGTHS & WEAKNESSES');xlBox(x,fd,fb,60,240,960,500,'S','STRENGTHS','#1F9D6B',W.S.slice(0,5));xlBox(x,fd,fb,60,760,960,500,'W','WEAKNESSES','#E5383B',W.W.slice(0,5));xlFoot(x,fb);files.push([c,`${k}-${vk}-1-strengths-weaknesses.png`])}
  {const{c,x,fd,fb}=xlCanvas();xlHead(x,fd,fb,k,vk,'OPPORTUNITIES & THREATS');xlBox(x,fd,fb,60,240,960,500,'O','OPPORTUNITIES','#2F6BEB',W.O.slice(0,5));xlBox(x,fd,fb,60,760,960,500,'T','THREATS','#E0A800',W.T.slice(0,5));xlFoot(x,fb);files.push([c,`${k}-${vk}-2-opportunities-threats.png`])}
  {const{c,x,fd,fb}=xlCanvas();xlHead(x,fd,fb,k,vk,'WILL THE SQUAD SUIT THE VENUES?');const vf=W.vf,mx=Math.max(...vf.map(v=>v[1])),mi=Math.min(...vf.map(v=>v[1]));
@@ -3258,7 +3276,7 @@ async function xlPNGW(k,vk){try{await document.fonts.ready}catch(e){}const MM=xl
    x.fillStyle='#fff';x.font=`44px ${fd}`;x.textAlign='right';x.fillText(String(sc),1000,y+50);x.textAlign='left'});
   const b=vf[0],wst=vf[vf.length-1];x.fillStyle='#fff';x.font=`700 25px ${fb}`;xlWrap(x,`Best fit: ${XLG(b[0])} (${b[1]}). Toughest: ${XLG(wst[0])} (${wst[1]}).`,60,1092,960,32,2);
   x.fillStyle='rgba(255,255,255,.7)';x.font=`500 21px ${fb}`;xlWrap(x,'The best XI is rebuilt for each ground (pace and spin mix, venue records), then scored on quality, form, balance, combinations, venue fit and experience.',60,1170,960,28,3);xlFoot(x,fb);files.push([c,`${k}-${vk}-3-venues.png`])}
- for(const[c,n]of files){xlDL(c,n);await new Promise(r=>setTimeout(r,450))}xlToast('3 images downloaded.')}
+ const parts=[];for(const[c,n]of files)parts.push({n,d:new Uint8Array(await (await new Promise(r=>c.toBlob(r,'image/png'))).arrayBuffer())});const z=xlZip(parts),a=document.createElement('a');a.href=URL.createObjectURL(z);a.download=`${k}-${XLG(vk).replace(/\s+/g,'-')}-war-room.zip`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);xlToast(files.length+' images downloaded in one zip file.')}
 /* ---------- events ---------- */
 document.addEventListener('click',async e=>{const r=e.target.closest('#xlroot');if(!r)return;let b;
  if(b=e.target.closest('[data-xlm]')){XL.m=b.dataset.xlm;r.querySelectorAll('[data-xlm]').forEach(x=>x.setAttribute('aria-pressed',x===b));xlMain();xlSync();return}
@@ -3339,6 +3357,7 @@ function xlCSS(){const s=document.createElement('style');s.id='xl25';s.textConte
 @media(max-width:800px){.xl-keys{grid-template-columns:repeat(2,minmax(0,1fr))}.xl-keys div:first-child{grid-column:span 2}.xl-vd{flex-direction:column-reverse;align-items:flex-start}}
 .xl-wg{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}@media(min-width:900px){.xl-wg{grid-template-columns:1fr 1fr}}
 .xl-dna,.xl-bxi,.xl-vf,.xl-lg{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}.xl-radar{width:100%;max-width:380px;display:block;margin:0 auto;max-height:none!important}
+.xl-dr{list-style:none;margin:10px 0 0;padding:0}.xl-dr li{display:grid;grid-template-columns:84px 1fr;gap:8px;padding:6px 0;border-top:1px dashed color-mix(in srgb,var(--line) 70%,transparent);font-size:13px}.xl-dr b{font-weight:800}.xl-dr li.l2 b{color:#1F9D6B}.xl-dr li.l1 b{color:var(--accent)}.xl-dr li.l0 b{color:#E5383B}.xl-dr span{color:var(--mute)}
 .xl-bxi ol{margin:0;padding:0;list-style:none;counter-reset:b}.xl-bxi li{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent);counter-increment:b;font-size:13.5px}.xl-bxi li:before{content:counter(b);font:400 18px var(--fd);color:var(--accent);min-width:20px}.xl-bxi li small{color:var(--mute);margin-left:auto;font-size:11.5px}.xl-bxi .xl-rt{min-width:28px;height:26px;font-size:15px}
 .xl-ip{margin:8px 0;font-size:13.5px}.xl-ip small{color:var(--mute)}
 .xl-swot{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);margin:12px 0}@media(min-width:760px){.xl-swot{grid-template-columns:1fr 1fr}}
