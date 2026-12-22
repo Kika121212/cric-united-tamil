@@ -3225,9 +3225,10 @@ function xlCSS(){const s=document.createElement('style');s.id='xl25';s.textConte
 .xl-lr{display:grid;grid-template-columns:22px 52px 1fr 30px;gap:8px;align-items:center;width:100%;border:0;background:none;color:var(--ink);padding:4px 0;cursor:pointer;font:600 13px var(--fb);text-align:left}.xl-lr i{height:12px;border-radius:9px;background:var(--line);overflow:hidden}.xl-lr u{display:block;height:100%;background:var(--tc)}.xl-lr em{font:400 18px var(--fd);font-style:normal;text-align:right}.xl-lr b{font:400 18px var(--fd);letter-spacing:.04em}.xl-lr.me{background:color-mix(in srgb,var(--accent) 12%,transparent);border-radius:8px}
 `;document.head.appendChild(s)}
 /* ---- ui26: Dream Clash (More tab): two XIs from any league, season and team (mix freely), 1,000-10,000 ball-by-ball simulations; win chance, score spread, batting and bowling tables, head-to-head duels, keys to victory, records, replay of the most dramatic match ---- */
-const DC={A:null,B:null,n:2500,era:'raw',pitch:'bal',tab:'bat',sort:{bat:'runs',bowl:'wk'},R:null,run:0,h2h:0};const DCX={};
+const DC={A:null,B:null,n:2500,era:'raw',pitch:'bal',form:'car',tab:'bat',sort:{bat:'runs',bowl:'wk'},R:null,run:0,h2h:0};const DCX={};
 const DCR=[0,1,2,3,4,6,0],DCPH=[[1.04,.93,.85,1,1.28,.85,.82],[.98,1.12,1.1,1,.82,.92,.92],[.9,.95,1.1,1,1.05,1.45,1.55]],DCPIT={flat:[.92,1,1.02,1,1.13,1.15,.9],bal:[1,1,1,1,1,1,1],tough:[1.08,1,.98,1,.88,.85,1.12]},DCTAIL=[1.15,.95,.9,1,.6,.5,1.7],DCPTV=[.9,1.05,1.05,1,1.25,1.3,.7];
 const DCPLAN=[[1,3,17,19],[2,4,18,20],[5,8,11,15],[6,9,13,16],[7,10,12,14]];
+function dcHash(t){let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function dcRng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const dcCi=ch=>ch==='W'?6:ch==='6'?5:ch==='5'?4:+ch,dcNorm=v=>{const s=v.reduce((a,b)=>a+b,0)||1;return v.map(x=>x/s)},dcER=v=>v.reduce((s,x,o)=>s+x*DCR[o],0),dcQ=v=>dcER(v)-18*v[6];
 const dcF=(x,d=0)=>x==null||!isFinite(x)?'–':(+x).toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -3260,29 +3261,53 @@ function dcName(k){const Sd=DC[k];if(Sd.nm)return Sd.nm;const c=new Map();Sd.xi.
 function dcTeamOf(k){const Sd=DC[k],c=new Map();Sd.xi.forEach(p=>c.set(p.t,(c.get(p.t)||0)+1));let t=Sd.t,bn=0;c.forEach((n,x)=>{if(n>bn){bn=n;t=x}});return t}
 function dcCols(){return pairCols(bcol(dcTeamOf('A')),bcol(dcTeamOf('B')))}
 /* simulation profiles */
-function dcProf(pk){const X=dcX(pk.lg),B=X.B[pk.s],a=(X.ST.get(pk.s+'|'+pk.t)||new Map()).get(pk.i)||{c:[0,0,0,0,0,0,0],inn:0,runs:0,out:0,pos:0,bb:0,br:0,bw:0,bd:0,mt:new Set()};
- const nb=a.c.reduce((x,y)=>x+y,0),ap=a.inn?a.pos/a.inn:8,pr=ap>=6.5?dcNorm(B.p.map((v,o)=>v*DCTAIL[o])):B.p,K=45,bat=dcNorm(a.c.map((c,o)=>(c+K*pr[o])/(nb+K)));let bowl=null;
- if(a.bb>0){const bb=a.bb,pW=Math.min(.25,a.bw/bb+B.ro*B.p[6]),p0=Math.max(.12,Math.min(.75,a.bd/bb-a.bw/bb)),rem=Math.max(.15,1-p0-pW),e=Math.max(.6,Math.max(0,a.br-B.wd*bb)/bb/rem),q=[1,2,3,4,5].map(o=>B.p[o]),Rr=[1,2,3,4,6];
-  const tilt=l=>{const w=q.map((v,j)=>j>=3?v*l:v),s=w.reduce((x,y)=>x+y,0);return[w,s]},mean=l=>{const[w,s]=tilt(l);return w.reduce((x,v,j)=>x+v*Rr[j],0)/s};let lo=.1,hi=8;for(let k=0;k<32;k++){const md=(lo+hi)/2;if(mean(md)<e)lo=md;else hi=md}
-  const[w,s]=tilt((lo+hi)/2),raw=[p0,...w.map(v=>v/s*rem),pW],K2=60;bowl=dcNorm(raw.map((v,o)=>(v*bb+K2*B.p[o])/(bb+K2)))}
- return{...pk,a,bat,bowl,base:B,yr:X.yr(pk.s),lab:X.lab(pk.s),ok:a.bb>=12}}
+/* bowler odds from aggregates: balls, runs (incl. wides/no-balls), wickets, dots (dots include wicket balls) */
+function dcBowlV(bb,br,bw,bd,bp,wd,ro){const pW=Math.min(.25,bw/bb+ro*bp[6]),p0=Math.max(.12,Math.min(.75,bd/bb-bw/bb)),rem=Math.max(.15,1-p0-pW),e=Math.max(.6,Math.max(0,br-wd*bb)/bb/rem),q=[1,2,3,4,5].map(o=>bp[o]),Rr=[1,2,3,4,6];
+ const tilt=l=>{const w=q.map((v,j)=>j>=3?v*l:v),s=w.reduce((x,y)=>x+y,0);return[w,s]},mean=l=>{const[w,s]=tilt(l);return w.reduce((x,v,j)=>x+v*Rr[j],0)/s};let lo=.1,hi=8;for(let k=0;k<32;k++){const md=(lo+hi)/2;if(mean(md)<e)lo=md;else hi=md}
+ const[w,s]=tilt((lo+hi)/2);return[p0,...w.map(v=>v/s*rem),pW]}
+/* batting odds from aggregates: runs, balls, 4s, 6s, dots (incl. dismissal balls), outs */
+function dcVec(R,N,f4,s6,d,o){if(!(N>0))return null;const p4=f4/N,p6=s6/N,pW=Math.min(.5,o/N),p0=Math.max(0,(d-o)/N),rem=Math.max(.05,1-p0-p4-p6-pW),e=Math.min(2.9,Math.max(1,(R-4*f4-6*s6)/(rem*N))),q=[.8,.18,.02];
+ let lo=.01,hi=50;const mean=l=>{const w=[q[0],q[1]*l,q[2]*l],s=w[0]+w[1]+w[2];return(w[0]+2*w[1]+3*w[2])/s};for(let k=0;k<40;k++){const md=Math.sqrt(lo*hi);if(mean(md)<e)lo=md;else hi=md}const l=Math.sqrt(lo*hi),w=[q[0],q[1]*l,q[2]*l],ws=w[0]+w[1]+w[2];
+ return dcNorm([p0,rem*w[0]/ws,rem*w[1]/ws,rem*w[2]/ws,p4,p6,pW])}
+/* career T20 numbers (all leagues) from ps/m.txt, and each league-year's scoring from the same rows */
+let DCC=null;
+async function dcCar(){if(DCC&&DCC.g===GEN)return DCC;const R=await anLoadRows(),pm=await ldPM(),c=R.cols,ix=k=>c.indexOf(k),I={g:ix('g'),ci:ix('ci'),yr:ix('yr'),mat:ix('mat'),inn:ix('inn'),no:ix('no'),runs:ix('runs'),balls:ix('balls'),f4:ix('f4'),s6:ix('s6'),dots:ix('dots'),binn:ix('binn'),bb:ix('bballs'),br:ix('bruns'),bw:ix('bw'),bd:ix('bdots')};
+ const LY=new Map(),byG=new Map(),G=[0,0,0,0,0,0,0,0];
+ for(const r of R.rows){const k=r[I.ci]*10000+r[I.yr];let a=LY.get(k);if(!a)LY.set(k,a=[0,0,0,0,0,0,0,0]);const v=[r[I.runs],r[I.balls],r[I.f4],r[I.s6],r[I.dots],r[I.inn]-r[I.no],r[I.bb],r[I.br]];for(let j=0;j<8;j++){a[j]+=v[j];G[j]+=v[j]}let l=byG.get(r[I.g]);if(!l)byG.set(r[I.g],l=[]);l.push(r)}
+ const mk=a=>({p:dcVec(a[0],a[1],a[2],a[3],a[4],a[5]),wd:a[6]?Math.max(0,Math.min(.12,(a[7]-a[0])/a[6])):.05}),BV=new Map();LY.forEach((a,k)=>{if(a[1]>=600)BV.set(k,mk(a))});
+ const nm=new Map();pm.names.forEach((n,i)=>{let l=nm.get(n);if(!l)nm.set(n,l=[]);l.push(i)});return DCC={g:GEN,I,BV,byG,nm,comps:pm.comps,glob:mk(G)}}
+function dcCareer(pk){const C=DCC;if(!C||C.g!==GEN)return null;const L=C.nm.get(pk.n);if(!L)return null;const I=C.I,tot=i=>(C.byG.get(i)||[]).reduce((s,r)=>s+r[I.balls]+r[I.bb],0);let g=L[0];
+ if(L.length>1){const ci=C.comps.indexOf(pk.lg),X=dcX(pk.lg),y=X?X.yr(pk.s):0,hit=L.filter(i=>(C.byG.get(i)||[]).some(r=>r[I.ci]===ci&&Math.abs(r[I.yr]-y)<=1));g=(hit.length?hit:L).slice().sort((a,b)=>tot(b)-tot(a))[0]}
+ const rows=C.byG.get(g);if(!rows)return null;const S={mat:0,inn:0,no:0,runs:0,balls:0,f4:0,s6:0,dots:0,binn:0,bb:0,br:0,bw:0,bd:0},bp=[0,0,0,0,0,0,0],wp=[0,0,0,0,0,0,0];let wd=0,yrs=new Set(),lgs=new Set();
+ for(const r of rows){for(const k in S)S[k]+=r[I[k]];const B=C.BV.get(r[I.ci]*10000+r[I.yr])||C.glob;for(let o=0;o<7;o++){bp[o]+=r[I.balls]*B.p[o];wp[o]+=r[I.bb]*B.p[o]}wd+=r[I.bb]*B.wd;yrs.add(r[I.yr]);lgs.add(r[I.ci])}
+ const BP=S.balls?bp.map(x=>x/S.balls):C.glob.p,WP=S.bb?wp.map(x=>x/S.bb):BP,WD=S.bb?wd/S.bb:C.glob.wd;return{g,S,BP,WP,WD,yrs:[Math.min(...yrs),Math.max(...yrs)],nl:lgs.size}}
+function dcCarTxt(c){if(!c)return'';const S=c.S,b=S.balls>=60?`${dcF(S.runs)} r · SR ${(S.runs*100/S.balls).toFixed(0)}`:'',w=S.bb>=120?`${dcF(S.bw)} wk · ${(S.br*6/S.bb).toFixed(1)} econ`:'';return`Career T20: ${S.mat} m${b?' · '+b:''}${w?' · '+w:''}`}
+function dcProf(pk){const X=dcX(pk.lg),SB=X.B[pk.s],a=(X.ST.get(pk.s+'|'+pk.t)||new Map()).get(pk.i)||{c:[0,0,0,0,0,0,0],inn:0,runs:0,out:0,pos:0,bb:0,br:0,bw:0,bd:0,mt:new Set()},ap=a.inn?a.pos/a.inn:8,K=45,K2=60;
+ const car=DC.form==='season'?null:dcCareer(pk);let bat,bowl=null,BP,WP,ok;
+ if(car){const S=car.S;BP=car.BP;WP=car.WP;const low=S.inn?S.balls/S.inn<9:ap>=6.5,pr=low?dcNorm(BP.map((v,o)=>v*DCTAIL[o])):BP,raw=dcVec(S.runs,S.balls,S.f4,S.s6,S.dots,S.inn-S.no);
+  bat=raw?dcNorm(raw.map((v,o)=>(v*S.balls+K*pr[o])/(S.balls+K))):pr;
+  if(S.bb>0){const v=dcBowlV(S.bb,S.br,S.bw,S.bd,WP,car.WD,SB.ro);bowl=dcNorm(v.map((x,o)=>(x*S.bb+K2*WP[o])/(S.bb+K2)))}
+  ok=a.bb>=12||S.binn>=15&&S.bb/S.binn>=12}
+ else{BP=WP=SB.p;const nb=a.c.reduce((x,y)=>x+y,0),pr=ap>=6.5?dcNorm(SB.p.map((v,o)=>v*DCTAIL[o])):SB.p;bat=dcNorm(a.c.map((c,o)=>(c+K*pr[o])/(nb+K)));
+  if(a.bb>0){const v=dcBowlV(a.bb,a.br,a.bw,a.bd,SB.p,SB.wd,SB.ro);bowl=dcNorm(v.map((x,o)=>(x*a.bb+K2*SB.p[o])/(a.bb+K2)))}ok=a.bb>=12}
+ return{...pk,a,car,bat,bowl,BP,WP,sb:SB,yr:X.yr(pk.s),lab:X.lab(pk.s),ok}}
 function dcPlan(Y){const gen=Y.map((p,i)=>({i,v:p.bowl,q:p.bowl?dcQ(p.bowl):9})).filter(x=>Y[x.i].ok).sort((a,b)=>a.q-b.q),pool=gen.slice(0,6);
- if(pool.length<5){const rest=Y.map((p,i)=>({i,v:p.bowl||dcNorm(p.base.p.map((x,o)=>x*DCPTV[o])),pt:1})).filter(x=>!pool.some(y=>y.i===x.i));rest.forEach(x=>x.q=Y[x.i].bowl?dcQ(x.v):5-x.i*.01);rest.sort((a,b)=>a.q-b.q);while(pool.length<5&&rest.length)pool.push(rest.shift())}
+ if(pool.length<5){const rest=Y.map((p,i)=>({i,v:p.bowl||dcNorm(p.WP.map((x,o)=>x*DCPTV[o])),pt:1})).filter(x=>!pool.some(y=>y.i===x.i));rest.forEach(x=>x.q=Y[x.i].bowl?dcQ(x.v):5-x.i*.01);rest.sort((a,b)=>a.q-b.q);while(pool.length<5&&rest.length)pool.push(rest.shift())}
  const plan=Array(20).fill(pool[0].i);pool.slice(0,5).forEach((b,r)=>DCPLAN[r].forEach(o=>plan[o-1]=b.i));if(pool[5]){plan[11]=pool[5].i;plan[13]=pool[5].i}
  return{plan,pool}}
 async function dcSetup(){const P=[DC.A.xi.map(dcProf),DC.B.xi.map(dcProf)],all=P.flat();let T,eraL='';
- if(DC.era==='era'){const nw=all.reduce((x,p)=>p.yr>x.yr?p:x,all[0]);T=nw.base.p;eraL=`scaled to ${cname(nw.lg)} ${nw.lab} scoring`}else T=[0,1,2,3,4,5,6].map(o=>all.reduce((s,p)=>s+p.base.p[o],0)/all.length);
- const rel=(v,b)=>v.map((x,o)=>x/(DC.era==='era'?b.p[o]:T[o])),avg=f=>all.reduce((s,p)=>s+f(p.base),0)/all.length,ex={wd:avg(b=>b.wd),by:avg(b=>b.by),ro:avg(b=>b.ro)},PIT=DCPIT[DC.pitch]||DCPIT.bal;
+ if(DC.era==='era'){const nw=all.reduce((x,p)=>p.yr>x.yr?p:x,all[0]);T=nw.sb.p;eraL=`scaled to ${cname(nw.lg)} ${nw.lab} scoring`}else T=[0,1,2,3,4,5,6].map(o=>all.reduce((s,p)=>s+p.BP[o],0)/all.length);
+ const rel=(v,b)=>v.map((x,o)=>x/(DC.era==='era'?b[o]:T[o])),avg=f=>all.reduce((s,p)=>s+f(p.sb),0)/all.length,ex={wd:avg(b=>b.wd),by:avg(b=>b.by),ro:avg(b=>b.ro)},PIT=DCPIT[DC.pitch]||DCPIT.bal;
  let MU=null;try{const mu=(await ldPSF('u')).mu,bi=new Map(),wi=new Map();mu.bat.forEach((r,j)=>bi.set(mu.names[r[0]],j));mu.bowl.forEach((r,j)=>wi.set(mu.names[r[0]],j));
   const want=new Map();all.forEach(p=>{const n=p.n;if(bi.has(n))want.set('b'+bi.get(n),1);if(wi.has(n))want.set('w'+wi.get(n),1)});MU=new Map();
   for(let k=0;k<mu.B.length;k++)if(want.has('b'+mu.B[k])&&want.has('w'+mu.W[k]))MU.set(mu.B[k]+'|'+mu.W[k],[mu.N[k],mu.R[k],mu.O[k]]);MU.bi=bi;MU.wi=wi;MU.lg=mu.lg}catch(e){MU=null}
  const muF=(bn,wn)=>{if(!MU)return null;const b=MU.bi.get(bn),w=MU.wi.get(wn);if(b==null||w==null)return null;const r=MU.get(b+'|'+w);if(!r||r[0]<8)return null;const[n,R,O]=r,wt=n/(n+40),fW=Math.pow(Math.max(.4,Math.min(2.5,(O+.5)/(n*MU.lg[1]+.5))),wt),fR=Math.pow(Math.max(.5,Math.min(1.8,R/(n*MU.lg[0]))),wt);return{n,R,O,fW,fR}};
  const par=6*[0,1,2].reduce((s,ph)=>s+[.3,.45,.25][ph]*dcER(dcNorm(T.map((x,o)=>x*DCPH[ph][o]*PIT[o]))),0);
  const side=bi=>{const X=P[bi],Y=P[1-bi],{plan,pool}=dcPlan(Y),bv={};pool.forEach(b=>bv[b.i]=b.v);
-  const V=X.map(bp=>{const rb=rel(bp.bat,bp.base),o={};pool.forEach(b=>{const wp=Y[b.i],rw=rel(bv[b.i],wp.base),m=muF(bp.n,wp.n);o[b.i]=[0,1,2].map(ph=>{const v=new Float64Array(7);let s=0;for(let k=0;k<7;k++){let x=T[k]*rb[k]*rw[k]*DCPH[ph][k]*PIT[k];if(m){if(k===6)x*=m.fW;else if(k>=4&&k<=5)x*=m.fR;else if(k>=1&&k<=2)x*=Math.sqrt(m.fR)}v[k]=x;s+=x}for(let k=0;k<7;k++)v[k]/=s;return v})});return o});
+  const V=X.map(bp=>{const rb=rel(bp.bat,bp.BP),o={};pool.forEach(b=>{const wp=Y[b.i],rw=rel(bv[b.i],wp.WP),m=muF(bp.n,wp.n);o[b.i]=[0,1,2].map(ph=>{const v=new Float64Array(7);let s=0;for(let k=0;k<7;k++){let x=T[k]*rb[k]*rw[k]*DCPH[ph][k]*PIT[k];if(m){if(k===6)x*=m.fW;else if(k>=4&&k<=5)x*=m.fR;else if(k>=1&&k<=2)x*=Math.sqrt(m.fR)}v[k]=x;s+=x}for(let k=0;k<7;k++)v[k]/=s;return v})});return o});
   return{V,plan,pool,pt:new Set(pool.filter(b=>b.pt).map(b=>b.i))}};
  const lbl=all.map(p=>p.n),dup=new Map();lbl.forEach(n=>dup.set(n,(dup.get(n)||0)+1));
- return{P,T,ex,par,eraL,side:[side(0),side(1)],lbl:all.map(p=>dup.get(p.n)>1?`${p.n} ’${String(p.lab).slice(-2)}`:p.n),nm:[dcName('A'),dcName('B')],seed:(Math.random()*1e9)|0,MUok:!!MU}}
+ return{P,T,ex,par,eraL,side:[side(0),side(1)],lbl:all.map(p=>dup.get(p.n)>1&&DC.form==='season'?`${p.n} ’${String(p.lab).slice(-2)}`:p.n),nm:[dcName('A'),dcName('B')],seed:dcHash(JSON.stringify([DC.A.xi.map(p=>[p.lg,p.s,p.t,p.i]),DC.B.xi.map(p=>[p.lg,p.s,p.t,p.i]),DC.era,DC.form])),MUok:!!MU}}
 /* one innings; so = super over (1 over, 2 wickets, top three batters, no stats) */
 function dcInn(S,bi,tgt,rng,acc,rec,so){const X=S.side[bi],V=X.V,ov=so?1:20,maxW=so?2:10,ex=S.ex;
  const br=new Int16Array(11),bb=new Int16Array(11),b4=new Int16Array(11),b6=new Int16Array(11),ob=new Int8Array(11).fill(-1),bat=new Uint8Array(11),wr=new Int16Array(11),wb=new Int16Array(11),ww=new Int16Array(11),wd=new Int16Array(11),hs=new Int8Array(11),hat=[];
@@ -3326,9 +3351,9 @@ function dcFold(S,A,m,i){A.N++;A.win[m.win]++;if(m.ty==='t')A.tie++;if(m.win===m
  if(m.ty==='r'&&(!A.bigR||m.mg>A.bigR.mg))A.bigR={mg:m.mg,s:m.win,i};if(m.ty==='w'&&(!A.bigW||m.mg>A.bigW.mg||m.mg===A.bigW.mg&&m.bl>A.bigW.bl))A.bigW={mg:m.mg,bl:m.bl,s:m.win,i};
  const d=m.ty==='t'?-1:m.ty==='w'?m.bl*2+m.mg*3:m.mg*2.2;if(d<A.dramaS){A.dramaS=d;A.drama=i}}
 /* UI */
-function dcSave(){try{localStorage.setItem('dc1|'+GEN,JSON.stringify({A:DC.A,B:DC.B,n:DC.n,era:DC.era,pitch:DC.pitch}))}catch(e){}}
-async function dcInit(){if(DC.A&&DC.gen===GEN)return;DC.gen=GEN;DC.R=null;let sv=null;try{sv=JSON.parse(localStorage.getItem('dc1|'+GEN)||'null')}catch(e){}
- if(sv&&sv.A&&sv.B&&D.comps.some(c=>c.c===sv.A.lg)&&D.comps.some(c=>c.c===sv.B.lg)){Object.assign(DC,{A:sv.A,B:sv.B,n:sv.n||2500,era:sv.era||'raw',pitch:sv.pitch||'bal'});await Promise.all([dcIdx(DC.A.lg),dcIdx(DC.B.lg),...DC.A.xi.concat(DC.B.xi).map(p=>dcIdx(p.lg))]);return}
+function dcSave(){try{localStorage.setItem('dc1|'+GEN,JSON.stringify({A:DC.A,B:DC.B,n:DC.n,era:DC.era,pitch:DC.pitch,form:DC.form}))}catch(e){}}
+async function dcInit(){await dcCar();if(DC.A&&DC.gen===GEN)return;DC.gen=GEN;DC.R=null;let sv=null;try{sv=JSON.parse(localStorage.getItem('dc1|'+GEN)||'null')}catch(e){}
+ if(sv&&sv.A&&sv.B&&D.comps.some(c=>c.c===sv.A.lg)&&D.comps.some(c=>c.c===sv.B.lg)){Object.assign(DC,{A:sv.A,B:sv.B,n:sv.n||2500,era:sv.era||'raw',pitch:sv.pitch||'bal',form:sv.form||'car'});await Promise.all([dcIdx(DC.A.lg),dcIdx(DC.B.lg),...DC.A.xi.concat(DC.B.xi).map(p=>dcIdx(p.lg))]);return}
  const lg=(GEN==='m'&&D.comps.some(c=>c.c==='IPL'))?'IPL':(GEN==='w'&&D.comps.some(c=>c.c==='WPL'))?'WPL':D.comps[0].c,X=await dcIdx(lg),pick=(re,s0)=>{for(const s of X.seasons){if(s0&&X.lab(s)!==s0)continue;const t=(X.teams[s]||[]).find(t=>re.test(TN(t)));if(t!=null)return[s,t]}return null};
  let a=GEN==='m'?pick(/Chennai/,'2011'):null,b=GEN==='m'?pick(/Mumbai/,'2020'):null;const s0=X.seasons[0],ts=(X.teams[s0]||[]).slice().sort((x,y)=>dcPool(X,s0,y).length-dcPool(X,s0,x).length);
  if(!a)a=[s0,ts[0]];if(!b)b=[s0,ts[1]!=null?ts[1]:ts[0]];
@@ -3343,14 +3368,14 @@ function dcSideHTML(k){const Sd=DC[k],X=dcX(Sd.lg),[ca,cb]=dcCols(),col=k==='A'?
  const nb=Sd.xi.filter(p=>p.ok).length;
  return `<div class="dc-side" data-side="${k}" style="--tc:${col}"><div class="dc-sh"><span class="dc-tag">${k==='A'?'Side A':'Side B'}</span><input class="dc-nm" data-dcnm="${k}" value="${esc(dcName(k))}" maxlength="30" aria-label="Side name"><b class="dc-cnt${Sd.xi.length===11?' ok':''}">${Sd.xi.length}/11</b></div>
  <div class="dc-src"><label><span>League</span><select data-dcs="lg">${lgO}</select></label><label><span>Season</span><select data-dcs="s"${ld?' disabled':''}>${sO}</select></label><label><span>Team</span><select data-dcs="t"${ld?' disabled':''}>${tO}</select></label><button class="dc-auto" data-dca="auto" title="Replace this side with the most-used XI of the chosen team and season">Use their XI</button></div>
- <ol class="dc-xi">${Sd.xi.map((p,j)=>`<li><span class="dc-no">${j+1}</span><div class="dc-pn"><b>${esc(p.n)}</b><small>${esc((D.ab[p.t]||TN(p.t))+' '+(dcX(p.lg)?dcX(p.lg).lab(p.s):p.s))} · ${esc(p.sm)}</small></div>${p.ok?'<span class="dc-bw" title="Front-line bowler that season">bowls</span>':''}<span class="dc-ord"><button data-dca="up" data-j="${j}" aria-label="Move up"${j?'':' disabled'}>↑</button><button data-dca="dn" data-j="${j}" aria-label="Move down"${j<Sd.xi.length-1?'':' disabled'}>↓</button><button data-dca="rm" data-j="${j}" aria-label="Remove">×</button></span></li>`).join('')||'<li class="dc-empty">Pick players from the squad below.</li>'}</ol>
+ <ol class="dc-xi">${Sd.xi.map((p,j)=>`<li><span class="dc-no">${j+1}</span><div class="dc-pn"><b>${esc(p.n)}</b><small>${esc((D.ab[p.t]||TN(p.t))+' '+(dcX(p.lg)?dcX(p.lg).lab(p.s):p.s))} · ${esc(p.sm)}</small>${DC.form!=='season'?`<small class="dc-car">${esc(dcCarTxt(dcCareer(p))||'No career record: season numbers used')}</small>`:''}</div>${p.ok?'<span class="dc-bw" title="Front-line bowler that season">bowls</span>':''}<span class="dc-ord"><button data-dca="up" data-j="${j}" aria-label="Move up"${j?'':' disabled'}>↑</button><button data-dca="dn" data-j="${j}" aria-label="Move down"${j<Sd.xi.length-1?'':' disabled'}>↓</button><button data-dca="rm" data-j="${j}" aria-label="Remove">×</button></span></li>`).join('')||'<li class="dc-empty">Pick players from the squad below.</li>'}</ol>
  ${Sd.xi.length&&nb<5?`<p class="dc-warn">Only ${nb} front-line bowler${nb===1?'':'s'}: part-timers will bowl the rest.</p>`:''}
  <details class="dc-pool"${Sd.xi.length<11?' open':''}><summary>Squad: ${esc(TN(Sd.t))} ${esc(X?X.lab(Sd.s):'')} · ${pool.length} players <small>tap to add or remove; batting order follows the list above</small></summary><div class="dc-pl">${pool.map(a=>`<button data-dca="add" data-i="${a.i}" aria-pressed="${inXI(a)}"><b>${esc(X.names[a.i])}</b><small>${a.mt.size} m · ${esc(dcSum(a))}</small></button>`).join('')}</div></details></div>`}
 function dcRunHTML(){const r=$('#dcrun');if(!r)return;const ok=DC.A.xi.length===11&&DC.B.xi.length===11;
  r.innerHTML=`<div class="dc-ctl"><div class="dc-seg" role="group" aria-label="Number of matches">${[1000,2500,5000,10000].map(n=>`<button data-dcn="${n}" aria-pressed="${DC.n===n}">${n.toLocaleString('en-IN')}</button>`).join('')}</div>
- <label><span>Eras</span><select data-dco="era"><option value="raw"${DC.era==='raw'?' selected':''}>As they played</option><option value="era"${DC.era==='era'?' selected':''}>Time machine: level the eras</option></select></label>
+ <label><span>Player numbers</span><select data-dco="form"><option value="car"${DC.form!=='season'?' selected':''}>Career T20, all leagues</option><option value="season"${DC.form==='season'?' selected':''}>Chosen season only</option></select></label><label><span>Eras</span><select data-dco="era"><option value="raw"${DC.era==='raw'?' selected':''}>As they played</option><option value="era"${DC.era==='era'?' selected':''}>Time machine: level the eras</option></select></label>
  <label><span>Pitch</span><select data-dco="pitch"><option value="flat"${DC.pitch==='flat'?' selected':''}>Flat road</option><option value="bal"${DC.pitch==='bal'?' selected':''}>Balanced</option><option value="tough"${DC.pitch==='tough'?' selected':''}>Bowler-friendly</option></select></label>
- <button class="dc-go" data-dca="run"${ok?'':' disabled'}>▶ Play ${DC.n.toLocaleString('en-IN')} matches</button></div>${ok?'':'<p class="note">Both sides need 11 players.</p>'}${DC.era==='era'?'<p class="dc-sub" style="margin:8px 2px 0">Time machine: each player is measured against his own league and season, then everyone is scaled to the newest season in the two XIs, so eras (and leagues) are levelled.</p>':''}<div class="dc-prog" id="dcprog" hidden><i></i><span></span></div>`}
+ <button class="dc-go" data-dca="run"${ok?'':' disabled'}>▶ Play ${DC.n.toLocaleString('en-IN')} matches</button></div>${ok?'':'<p class="note">Both sides need 11 players.</p>'}${DC.era==='era'?'<p class="dc-sub" style="margin:8px 2px 0">Time machine: each player is measured against the leagues and seasons he played in, then everyone is scaled to the newest season in the two XIs, so eras (and leagues) are levelled.</p>':''}<div class="dc-prog" id="dcprog" hidden><i></i><span></span></div>`}
 async function dcGo(){const tok=++DC.run,pr=$('#dcprog');$('#dcres').innerHTML='';pr.hidden=false;pr.querySelector('span').textContent='Setting up…';
  await Promise.all(DC.A.xi.concat(DC.B.xi).map(p=>dcIdx(p.lg)));const S=await dcSetup(),N=DC.n,A=dcAcc(N);let i=0;const t0=performance.now(),[ca]=dcCols();
  const step=()=>{if(tok!==DC.run)return;const ts=performance.now();while(i<N&&performance.now()-ts<40){dcFold(S,A,dcMatch(S,i,A,false),i);i++;if(i%Math.max(10,N/200|0)===0||i===N)A.conv.push([i,A.win[0]/i])}
@@ -3368,7 +3393,7 @@ function dcSvgConv(A,col){const c=A.conv,W=560,H=120,x=n=>8+(n/c[c.length-1][0])
 function dcRes(){const el=$('#dcres');if(!el||!DC.R)return;const{S,A,N}=DC.R,cols=dcCols(),nm=S.nm,pA=A.win[0]/N*100,avg=s=>A.sc[s].reduce((x,y)=>x+y,0)/N,pct=x=>(x/N*100).toFixed(1)+'%';
  const mvp=[...A.potm].map((v,g)=>[g,v]).sort((a,b)=>b[1]-a[1])[0],sideOf=g=>g<11?0:1;
  const tabs=[['bat','Batting'],['bowl','Bowling'],['h2h','Head to head'],['key','Keys to victory'],['rec','Records'],['rep','Match replay']];
- el.innerHTML=`<div class="dc-card dc-top" style="--ca:${cols[0]};--cb:${cols[1]}"><div class="dc-wl"><div><small>${esc(nm[0])}</small><b>${pA.toFixed(1)}%</b><span>${A.win[0].toLocaleString('en-IN')} wins</span></div><div class="dc-wm"><small>${N.toLocaleString('en-IN')} matches</small><i>${S.eraL?esc(S.eraL):'each player as he played that season'}</i></div><div class="dc-r"><small>${esc(nm[1])}</small><b>${(100-pA).toFixed(1)}%</b><span>${A.win[1].toLocaleString('en-IN')} wins</span></div></div>
+ el.innerHTML=`<div class="dc-card dc-top" style="--ca:${cols[0]};--cb:${cols[1]}"><div class="dc-wl"><div><small>${esc(nm[0])}</small><b>${pA.toFixed(1)}%</b><span>${A.win[0].toLocaleString('en-IN')} wins</span></div><div class="dc-wm"><small>${N.toLocaleString('en-IN')} matches</small><i>${DC.form==='season'?'each player as he played that season':'career T20 numbers, all leagues'}${S.eraL?' · '+esc(S.eraL):''}</i></div><div class="dc-r"><small>${esc(nm[1])}</small><b>${(100-pA).toFixed(1)}%</b><span>${A.win[1].toLocaleString('en-IN')} wins</span></div></div>
  <div class="dc-wbar"><span style="width:${pA}%"></span></div>
  <div class="dc-kp"><div><b>${avg(0).toFixed(0)}</b><small>${esc(nm[0])} average score</small></div><div><b>${avg(1).toFixed(0)}</b><small>${esc(nm[1])} average score</small></div><div><b>${pct(A.p200[0])} · ${pct(A.p200[1])}</b><small>Chance of 200+ (A · B)</small></div><div><b>${pct(A.bf)}</b><small>Won by the side batting first</small></div><div><b>${A.tie.toLocaleString('en-IN')}</b><small>Ties settled by a super over</small></div>${mvp&&mvp[1]?`<div><b>${esc(S.lbl[mvp[0]])}</b><small>Player of the series: best on the winning side in ${pct(mvp[1])} of matches</small></div>`:''}</div>
  <div class="dc-ch"><div><h6>How the win chance settled</h6>${dcSvgConv(A,cols[0])}</div><div><h6>Score spread <i style="background:${cols[0]}"></i>${esc(nm[0])} <i style="background:${cols[1]}"></i>${esc(nm[1])}</h6>${dcSvgHist(A,N,cols)}</div></div></div>
@@ -3430,7 +3455,7 @@ document.addEventListener('click',async e=>{const r=e.target.closest('#dcroot');
  else if(a==='up'||a==='dn'){const j=+b.dataset.j,t=a==='up'?j-1:j+1;if(t<0||t>=Sd.xi.length)return;[Sd.xi[j],Sd.xi[t]]=[Sd.xi[t],Sd.xi[j]]}
  dcSave();const op=sd.querySelector('.dc-pool')?.open,sc=sd.querySelector('.dc-pl')?.scrollTop;dcDraw();const nd=$(`#dcsides [data-side="${k}"]`);if(nd&&op!=null){const p=nd.querySelector('.dc-pool');if(p){p.open=op||a==='add';const pl=p.querySelector('.dc-pl');if(pl&&sc)pl.scrollTop=sc}}});
 document.addEventListener('change',async e=>{const r=e.target.closest('#dcroot');if(!r)return;const t=e.target;
- if(t.dataset.dco){DC[t.dataset.dco]=t.value;dcSave();dcRunHTML();return}
+ if(t.dataset.dco){DC[t.dataset.dco]=t.value;dcSave();if(t.dataset.dco==='form')dcDraw();else dcRunHTML();return}
  const sd=t.closest('[data-side]');if(!sd)return;const k=sd.dataset.side,Sd=DC[k];
  if(t.dataset.dcs==='lg'){Sd.lg=t.value;t.disabled=true;try{const X=await dcIdx(Sd.lg);Sd.s=X.seasons[0];Sd.t=(X.teams[Sd.s]||[])[0]}catch(err){toastDC('That league could not be loaded.')}}
  else if(t.dataset.dcs==='s'){Sd.s=t.value;const X=dcX(Sd.lg),tl=X.teams[Sd.s]||[];if(!tl.includes(Sd.t)){const nmT=TN(Sd.t);Sd.t=tl.find(x=>TN(x)===nmT)??tl[0]}}
@@ -3457,7 +3482,7 @@ function dcCSS(){const s=document.createElement('style');s.id='dc26';s.textConte
 .dc-no{font:400 18px var(--fd);width:22px;text-align:center;color:var(--tc)}.dc-pn{flex:1;min-width:0}.dc-pn b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dc-pn small{display:block;color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dc-bw{font:700 10px var(--fb);font-style:normal;text-transform:uppercase;letter-spacing:.06em;color:#14142B;background:var(--accent);border-radius:6px;padding:2px 5px;flex:none}
 .dc-ord{display:flex;gap:2px}.dc-ord button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:7px;width:26px;height:26px;cursor:pointer;font-size:13px;padding:0}.dc-ord button:disabled{opacity:.3;cursor:default}
-.dc-warn{margin:8px 0 0;font-size:12.5px;color:var(--brand)}
+.dc-pn small.dc-car{color:var(--accent)}.dc-warn{margin:8px 0 0;font-size:12.5px;color:var(--brand)}
 .dc-pool{margin-top:10px}.dc-pool summary{cursor:pointer;font:700 13px var(--fb);padding:6px 0}.dc-pool summary small{font-weight:400;color:var(--mute);margin-left:6px}
 .dc-pl{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:5px;max-height:330px;overflow:auto;padding:2px}
 .dc-pl button{text-align:left;border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:var(--card);color:var(--ink);cursor:pointer;min-width:0}.dc-pl button b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dc-pl button small{display:block;font-size:11.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
