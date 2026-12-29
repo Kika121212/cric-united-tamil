@@ -25,6 +25,8 @@ current `extract.py`, which also keeps the 17 `wi_*.json` WCPL/T20 Blaze matches
 6. Check: `cmp_p.py <g>` (every old innings row must survive; only the win-prob swing, team index and newly
    known fielders may differ), `cmp_all.py <g>` (same shape as live), then `python -I tools/rebuild/install.py`
    and `audit_p.py <g>` (career runs/balls/innings/wickets vs raw JSON for every player in the new matches).
+7. `node tools/profile/build_bench.mjs` from the repo: benchmarks for the profile's Strengths & weaknesses tab
+   (`site/ps/msw.txt`, `wsw.txt`).
 
 `ps/mx.txt` stays as written by tools/update/merge.py (same rows). Win-probability swings shift slightly
 on old matches because t20_wp.py refits the model on the larger set.
